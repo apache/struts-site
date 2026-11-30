@@ -13,6 +13,138 @@ title: Announcements 2026
   Skip to: <a href="announce-2025">Announcements - 2025</a>
 </p>
 
+#### 30 November 2026 - CVE-2026-133649: HTTP method restriction declared on an action class is not enforced in Struts 6.9.0 {#a20261130-s2079}
+
+The Apache Struts group recommends upgrading to Apache Struts version 6.10.0 or later to mitigate potential security
+vulnerability in applications running Struts 6.9.0 that restrict actions to specific HTTP methods with the framework's
+[HTTP method annotations](https://struts.apache.org/core-developers/action-configuration). Struts 6.8.0 and
+earlier and every 7.x release are not affected.
+
+> Please read the Security Bulletin [S2-079](https://cwiki.apache.org/confluence/display/WW/S2-079) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133636: Fetch Metadata Interceptor accepts cross-site requests its resource isolation policy rejects {#a20261130-s2080}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications that rely on the
+[Fetch Metadata Interceptor](https://struts.apache.org/core-developers/fetch-metadata-interceptor) of the
+default interceptor stack as a defence against cross-site request forgery and cross-origin information leaks.
+
+> Please read the Security Bulletin [S2-080](https://cwiki.apache.org/confluence/display/WW/S2-080) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133637: Validation message evaluated as an expression in the Bean Validation plugin {#a20261130-s2081}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications using the [Bean Validation plugin](https://struts.apache.org/plugins/bean-validation/).
+Struts 7 is affected only when the OGNL allowlist is disabled; it is enabled by default.
+
+> Please read the Security Bulletin [S2-081](https://cwiki.apache.org/confluence/display/WW/S2-081) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133638: Execute and Wait Interceptor lets the Token Interceptor accept a token the application did not issue {#a20261130-s2082}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications using the
+[Execute and Wait Interceptor](https://struts.apache.org/core-developers/execute-and-wait-interceptor) together
+with the Token Interceptor or the Token Session Interceptor.
+
+> Please read the Security Bulletin [S2-082](https://cwiki.apache.org/confluence/display/WW/S2-082) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133639: Javatemplates plugin writes additional tag attributes without HTML escaping {#a20261130-s2083}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications rendering the UI tags with the [Javatemplates plugin](https://struts.apache.org/plugins/javatemplates/).
+
+> Please read the Security Bulletin [S2-083](https://cwiki.apache.org/confluence/display/WW/S2-083) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133640: Incomplete fix for CVE-2026-104712: disproportionate response size when rendering BigDecimal request parameters {#a20261130-s2084}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications that bind request parameters to java.math.BigDecimal properties and render them
+as text through the property tag or a form field.
+
+> Please read the Security Bulletin [S2-084](https://cwiki.apache.org/confluence/display/WW/S2-084) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133641: Disproportionate expansion of BigDecimal request parameters in the number tag and localized messages {#a20261130-s2085}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications that bind request parameters to java.math.BigDecimal properties and render them
+with the number tag or pass them into localized messages.
+
+> Please read the Security Bulletin [S2-085](https://cwiki.apache.org/confluence/display/WW/S2-085) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133642: Action mapped from a path that differs from the one the servlet container authorized {#a20261130-s2086}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications that restrict access to actions by URL pattern in front of Struts, such as a
+`security-constraint`, a URL-pattern filter or a reverse-proxy rule.
+
+> Please read the Security Bulletin [S2-086](https://cwiki.apache.org/confluence/display/WW/S2-086) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133643: doubleselect tag writes a value into the page script without script escaping {#a20261130-s2087}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 or 6.13.0 to mitigate potential security
+vulnerability in applications using the [doubleselect tag](https://struts.apache.org/tag-developers/doubleselect-tag)
+with the `doubleMultiple` attribute.
+
+> Please read the Security Bulletin [S2-087](https://cwiki.apache.org/confluence/display/WW/S2-087) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
+#### 30 November 2026 - CVE-2026-133644: HTTP method restriction declared on an action's default method is not enforced {#a20261130-s2088}
+
+The Apache Struts group recommends upgrading to Apache Struts version 7.5.0 to mitigate potential security
+vulnerability in applications that place an [HTTP method annotation](https://struts.apache.org/core-developers/action-configuration)
+on an action's default method. The 6.x line does not carry this fix; the bulletin describes a workaround for it.
+
+> Please read the Security Bulletin [S2-088](https://cwiki.apache.org/confluence/display/WW/S2-088) to find more
+> details about this security vulnerability
+
+**All developers are strongly advised to perform this upgrade.**
+
+You can download the latest version from our [download](download.cgi#struts-ga) page.
+
 #### 26 November 2026 - Apache Struts version 7.5.1 General Availability {#a20261126}
 
 The Apache Struts group is pleased to announce that Apache Struts version 7.5.1 is available as a "General Availability"
