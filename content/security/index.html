@@ -460,6 +460,84 @@ with default implementations. These two interfaces are used by the <a href="../c
 and <a href="../core-developers/cookie-interceptor">Cookie Interceptor</a> to check if param can be accepted or must be excluded. 
 If you were using <code class="language-plaintext highlighter-rouge">excludeParams</code> previously please compare patterns used by you with these provided by the framework in default implementation.</p>
 
+<h4 id="parameter-node-guard">Parameter node guard</h4>
+
+<blockquote>
+  <p>Note: since Struts 7.6.0.</p>
+</blockquote>
+
+<p>The accepted and excluded patterns check the text of a parameter or cookie name. Once a name is accepted, the framework
+parses it as an OGNL expression and checks the parsed expression too, before any part of it is evaluated: every node
+has to be allowed by an <code class="language-plaintext highlighter-rouge">org.apache.struts2.ognl.ParameterNodeGuard</code>. A name with a node the guard refuses is not
+set on the value stack. The refusal is logged at debug level; when <code class="language-plaintext highlighter-rouge">devMode</code> is on it is reported like any other
+parameter error, and for a cookie the exception propagates from the interceptor.</p>
+
+<p>The default guard, <code class="language-plaintext highlighter-rouge">StrutsParameterNodeGuard</code>, admits the property paths that the default accepted pattern produces:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Parsed as</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">name</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ASTProperty</code> with an <code class="language-plaintext highlighter-rouge">ASTConst</code> child</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">user.name</code>, <code class="language-plaintext highlighter-rouge">list[0]</code>, <code class="language-plaintext highlighter-rouge">map['key']</code></td>
+      <td>an <code class="language-plaintext highlighter-rouge">ASTChain</code> of such properties</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">users(1)</code>, <code class="language-plaintext highlighter-rouge">users('key')</code></td>
+      <td><code class="language-plaintext highlighter-rouge">ASTMethod</code> with exactly one <code class="language-plaintext highlighter-rouge">ASTConst</code> child</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Any other node, such as a variable reference (<code class="language-plaintext highlighter-rouge">#foo</code>), a non-constant index (<code class="language-plaintext highlighter-rouge">list[a]</code>), a static member, a
+constructor or a method with no argument or several, is refused.</p>
+
+<p>Names accepted by the default patterns are unaffected. An application that widens the accepted names with
+<code class="language-plaintext highlighter-rouge">struts.override.acceptedPatterns</code> or <code class="language-plaintext highlighter-rouge">struts.additional.acceptedPatterns</code> to admit other expression shapes has to
+supply a guard that admits them too. Extending the default guard keeps its rules and adds one:</p>
+
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">TwoIndexMethodGuard</span> <span class="kd">extends</span> <span class="nc">StrutsParameterNodeGuard</span> <span class="o">{</span>
+
+    <span class="nd">@Override</span>
+    <span class="kd">public</span> <span class="kt">boolean</span> <span class="nf">isAllowed</span><span class="o">(</span><span class="nc">Node</span> <span class="n">node</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">if</span> <span class="o">(</span><span class="n">node</span> <span class="k">instanceof</span> <span class="nc">ASTMethod</span> <span class="o">&amp;&amp;</span> <span class="n">node</span><span class="o">.</span><span class="na">jjtGetNumChildren</span><span class="o">()</span> <span class="o">==</span> <span class="mi">2</span><span class="o">)</span> <span class="o">{</span>
+            <span class="k">return</span> <span class="n">node</span><span class="o">.</span><span class="na">jjtGetChild</span><span class="o">(</span><span class="mi">0</span><span class="o">)</span> <span class="k">instanceof</span> <span class="nc">ASTConst</span> <span class="o">&amp;&amp;</span> <span class="n">node</span><span class="o">.</span><span class="na">jjtGetChild</span><span class="o">(</span><span class="mi">1</span><span class="o">)</span> <span class="k">instanceof</span> <span class="nc">ASTConst</span><span class="o">;</span>
+        <span class="o">}</span>
+        <span class="k">return</span> <span class="kd">super</span><span class="o">.</span><span class="na">isAllowed</span><span class="o">(</span><span class="n">node</span><span class="o">);</span>
+    <span class="o">}</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>Set the <code class="language-plaintext highlighter-rouge">struts.ognl.parameterNodeGuard</code> constant to the class name:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.parameterNodeGuard"</span> <span class="na">value=</span><span class="s">"com.example.TwoIndexMethodGuard"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>or declare a bean and refer to it by name:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;bean</span> <span class="na">type=</span><span class="s">"org.apache.struts2.ognl.ParameterNodeGuard"</span> <span class="na">name=</span><span class="s">"twoIndexMethod"</span> <span class="na">class=</span><span class="s">"com.example.TwoIndexMethodGuard"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.parameterNodeGuard"</span> <span class="na">value=</span><span class="s">"twoIndexMethod"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>The guard is asked about every node of the parsed name, children included, so it only needs to judge one node at a
+time. A guard that implements <code class="language-plaintext highlighter-rouge">ParameterNodeGuard</code> directly must therefore also allow the <code class="language-plaintext highlighter-rouge">ASTChain</code> and <code class="language-plaintext highlighter-rouge">ASTConst</code>
+nodes of the names it expects. It is a singleton and is called from many threads, so it must decide from the node and its children only, never
+from the request or any other state that changes.</p>
+
+<p>This guard applies only to names bound from a request, through the <a href="../core-developers/parameters-interceptor">Parameters Interceptor</a>,
+the <code class="language-plaintext highlighter-rouge">ActionMappingParametersInterceptor</code> and the <a href="../core-developers/cookie-interceptor">Cookie Interceptor</a>.
+Expressions in templates, results and validators are not affected by it. The <a href="#struts-ognl-guard">Struts OGNL Guard</a>
+covers every evaluated expression, parameter names included: <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code> and
+<code class="language-plaintext highlighter-rouge">struts.ognl.nodeGuard</code> still apply to them, and the parameter node guard is checked on top.</p>
+
 <h3 id="strict-method-invocation">Strict Method Invocation</h3>
 
 <p>This mechanism was introduced in version 2.5. It allows control what methods can be accessed with the bang “!” operator 
