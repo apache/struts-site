@@ -38,6 +38,37 @@ by security level.
 </security-constraint>
 ```
 
+A restriction by URL pattern in front of Struts, such as a `security-constraint`, a URL-pattern filter or a reverse 
+proxy rule, is only as good as the agreement between the path it checks and the path Struts maps to an action. Since 
+Struts 7.5.0 and 6.13.0 the framework maps actions from the servlet path and path info reported by the container. 
+In earlier releases the two paths could differ and such a restriction could be bypassed, see 
+[S2-086](https://cwiki.apache.org/confluence/display/WW/S2-086). There is no configuration-only mitigation, so upgrade 
+if your application relies on this kind of access control. Authorization enforced inside Struts, for example with 
+an [interceptor](../core-developers/interceptors) on the action, applies to the action that actually runs.
+
+### Restrict the HTTP methods an action accepts
+
+An action that changes state should not be reachable with `GET`. You can restrict the HTTP methods an action accepts 
+with the `@AllowedHttpMethod`, `@HttpGet`, `@HttpPost`, `@HttpPut`, `@HttpDelete` and `@HttpGetOrPost` annotations and, 
+since Struts 7.5.0, with the `http-method` attribute of the `<action>` element, see 
+[HTTP Methods](../core-developers/action-configuration#http-methods).
+
+The restriction is enforced by the `httpMethod` interceptor, which is part of `basicStack`, `defaultStack`, 
+`paramsPrepareParamsStack` and the stacks built on them. If you define your own interceptor stack, make sure it includes `httpMethod`, otherwise the restriction is not enforced.
+
+Where the annotation has to be placed depends on the version:
+
+| Struts version               | What is enforced                                                                                                                                                                                                                                              |
+|------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 7.5.0 and later              | An annotation on the action class or on the invoked method, the default method included, and an annotation inherited from a parent class or an interface. The default stacks of the REST and Bean Validation plugins enforce the restrictions as well.        |
+| 7.0.0 - 7.4.0, 6.2.0 - 6.13.0 | An annotation on the action class. An annotation on the action's default method is **not** enforced when the action mapping does not name the method, see [S2-088](https://cwiki.apache.org/confluence/display/WW/S2-088). The default stacks of the REST and Bean Validation plugins do not enforce the restrictions. |
+| 6.9.0 only                   | In addition to the row above, an annotation declared only on the action class is **not** enforced when the action configuration names the method to invoke, see [S2-079](https://cwiki.apache.org/confluence/display/WW/S2-079). Upgrade to Struts 6.10.0 at least.            |
+
+The 6.x line does not carry the S2-088 fix. If you stay on 6.x, or on a 7.x release before 7.5.0, declare the restriction 
+on the action class instead of on the method. On Struts 6.9.0, which is also affected by S2-079, declare it on both 
+the action class and the invoked method, or upgrade to Struts 6.10.0 at least. From Struts 6.9.0 and 7.2.1 a mapping that names the method explicitly 
+with the `method` attribute enforces a method-level annotation as well.
+
 ### Never expose JSP files directly
 
 You must always hide JSP file behind an action, you cannot allow for direct access to the JSP files as this can leads
@@ -106,6 +137,8 @@ to our `struts.xml` for production deployment:
     </Loggers>
 </Configuration>
 ```
+
+The `com.opensymphony.xwork2` logger is needed on Struts 6.x only, the package no longer exists in Struts 7.
 
 ### Use UTF-8 encoding
 
@@ -181,6 +214,14 @@ the [auto-allowlisting capability](#allowlist-capability), which is also support
 in any way, so it proves a useful transitioning option for applications that wish to enable the OGNL allowlist as soon
 as possible.
 
+The annotation is required for values bound from a request. Values copied from one action to the next by 
+the [Chaining Interceptor](../core-developers/chaining-interceptor#parameter-authorization) are not checked against it 
+by default. Since Struts 7.2.0 you can set `struts.chaining.requireAnnotations=true` to apply the same rule there; 
+the option only has an effect when `struts.parameters.requireAnnotations` is enabled too, and since Struts 7.5.0 it 
+also covers values the [Alias Interceptor](../core-developers/alias-interceptor) copies from the value stack. 
+On earlier releases, including 6.x, chained values are not checked against the annotation. The [StrutsParameter Annotation](../core-developers/struts-parameter-annotation) 
+page lists every place where the annotation is checked.
+
 ### Do not define setters when not needed
 
 > Note: Only relevant if you are not using `struts.parameters.requireAnnotations=true` as per the previous section.
@@ -207,6 +248,13 @@ public String execute() throws Exception {
 
 **Never use value of incoming request parameter as part of your localization logic.**
 
+The same care applies to messages that carry a submitted value. With the [Bean Validation Plugin](../plugins/bean-validation/), 
+before Struts 7.5.0 and 6.13.0, a validation message that places the submitted value into its text could be evaluated 
+as an expression instead of being shown as text (on Struts 7 only when the OGNL allowlist is disabled), see 
+[S2-081](https://cwiki.apache.org/confluence/display/WW/S2-081). 
+Upgrade, or give every validation constraint whose message includes the validated value an explicit message key and 
+provide the text for that key in the application's message resources.
+
 ### Do not use incoming, untrusted user input in forced expression evaluation
 
 You can use a forced expression evalaution in many tags' attributes by using `%{...}` syntax. This is a very powerful option
@@ -221,6 +269,20 @@ JSP EL doesn't perform any kind of escaping, you must perform this using a dedic
 Never use a raw `${}` EL expression on incoming values as this can lead to injecting a malicious code into the page.
 
 The safest option is to use Struts Tags instead.
+
+The tags escape the values they write by default. Do not switch the escaping off for a value that can come from 
+a request:
+
+- `escapeHtml="false"` on the `<s:property>` tag writes the value as it is,
+- the body of the `<s:a>`, `<s:submit>` and `<s:component>` tags is written as markup unless `escapeHtmlBody` 
+  is set to `true`, on the tag or globally with `struts.ui.escapeHtmlBody`, see 
+  [Escaping body of a tag](../tag-developers/tag-syntax#escaping-body-of-a-tag).
+
+Two defects in the escaping applied by the tags were fixed in Struts 7.5.0 and 6.13.0: additional tag attributes 
+rendered by the [Javatemplates Plugin](../plugins/javatemplates/) 
+([S2-083](https://cwiki.apache.org/confluence/display/WW/S2-083)) and the `doubleselect` tag used with 
+the `doubleMultiple` attribute ([S2-087](https://cwiki.apache.org/confluence/display/WW/S2-087)). Each bulletin 
+describes a workaround for applications that cannot upgrade yet.
 
 ### Define custom error pages
 
@@ -280,7 +342,7 @@ from `save()` to `saveAction()` and leaving annotation as is to allow call this 
 
 ### Accepted / Excluded Patterns
 
-As from version 2.3.20 the framework provides two new interfaces which are used to accept / exclude param names 
+The framework provides two interfaces which are used to accept / exclude param names 
 and values - [AcceptedPatternsChecker](../maven/struts2-core/apidocs/org/apache/struts2/security/AcceptedPatternsChecker) 
 and [ExcludedPatternsChecker](../maven/struts2-core/apidocs/org/apache/struts2/security/ExcludedPatternsChecker) 
 with default implementations. These two interfaces are used by the [Parameters Interceptor](../core-developers/parameters-interceptor) 
@@ -370,8 +432,23 @@ can be enabled for all endpoints of the application or the endpoints that are me
 can be exempted from applying the policy. Read more about Fetch Metadata and resource isolation [here](https://web.dev/fetch-metadata/).
 
 This mechanism is implemented in Struts using the [FetchMetadata Interceptor](../core-developers/fetch-metadata-interceptor).
- Refer to the documentation for [FetchMetadata Interceptor](../core-developers/fetch-metadata-interceptor) 
- instructions on how to enable Fetch Metadata. 
+The interceptor is part of the `defaultStack` and, since Struts 7.4.0 and 6.12.0, of the REST plugin's 
+`restDefaultStack`. The `basicStack` and `paramsPrepareParamsStack` do not include it; if you use one of them or define 
+your own interceptor stack, add it there.
+
+Releases before Struts 7.5.0 and 6.13.0 accepted some cross-site requests the policy rejects, see 
+[S2-080](https://cwiki.apache.org/confluence/display/WW/S2-080). The fixed releases reject them with a `403` response, 
+which also affects applications that legitimately receive cross-site form submissions, for example from a single 
+sign-on provider or a payment gateway. Exempt such endpoints as described in 
+[Cross-site form posts](../core-developers/fetch-metadata-interceptor#cross-site-form-posts).
+
+Requests without a `Sec-Fetch-Site` header are always accepted, so do not rely on Fetch Metadata alone to protect 
+state-changing actions. The [Token Interceptor](../core-developers/token-interceptor) and 
+the [Token Session Interceptor](../core-developers/token-session-interceptor) check a token issued by the application. 
+When an action combines one of them with the [Execute and Wait Interceptor](../core-developers/execute-and-wait-interceptor), 
+declare the token interceptor before it and submit to the action only from pages that carry a token. Releases before 
+Struts 7.5.0 and 6.13.0 need this ordering to keep the token check effective, see 
+[S2-082](https://cwiki.apache.org/confluence/display/WW/S2-082).
 
 ### Cross Origin Isolation with COOP and COEP
 
@@ -402,6 +479,66 @@ Cross-Origin-Opener-Policy: same-origin;
 COOP and COEP are implemented in Struts using [CoopInterceptor](../core-developers/coop-interceptor) 
 and [CoepInterceptor](../core-developers/coep-interceptor).
 
+### Limit what a single request can consume
+
+Limit the size of a request body ahead of the application, in the reverse proxy or the servlet container, and set 
+the limit as low as your endpoints allow. This bounds every request before the framework reads it and is 
+the mitigation recommended for releases that read a request body without a bound, see 
+[S2-072](https://cwiki.apache.org/confluence/display/WW/S2-072), 
+[S2-073](https://cwiki.apache.org/confluence/display/WW/S2-073) and 
+[S2-077](https://cwiki.apache.org/confluence/display/WW/S2-077).
+
+Inside the framework the following limits apply. Raise a limit only for a documented need and only as far as needed.
+
+| Setting                                                                           | Default            | Bounds                                                                                              | Read more                                                                              |
+|-----------------------------------------------------------------------------------|--------------------|-----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| `struts.multipart.maxSize`, `struts.multipart.maxFiles`, `struts.multipart.maxFileSize`, `struts.multipart.maxStringLength`, `struts.multipart.maxParameterCount` | 2 MB, 256, not set, 4096, 256 | Size of a multipart request, number of files, size of one file, length of a normal form field, number of normal form fields (since Struts 7.3.0) | [Action File Upload](../core-developers/action-file-upload#advanced-configuration)     |
+| `struts.json.maxLength`, `struts.json.maxElements`, `struts.json.maxDepth`         | 2 MB, 10000, 64    | JSON request body read by the JSON plugin. `maxLength` bounds the read since Struts 7.3.0 and 6.11.0 | [JSON Plugin](../plugins/json/#deserialization-limits)                                 |
+| `struts.rest.content.maxLength`                                                   | 2 MB               | Request body read by the REST plugin, since Struts 7.4.0 and 6.12.0                                  | [REST Plugin](../plugins/rest/#request-body-size-limit)                                |
+| `struts.csp.report.maxSize`                                                       | 8192               | Content Security Policy violation report, since Struts 7.3.0 and 6.11.0                              | [CSP Interceptor](../core-developers/csp-interceptor#report-action)                    |
+| `struts.i18n.cacheMaxSize`                                                        | 10000              | Entries of each localized-text cache, since Struts 7.3.0 and 6.11.0                                  | [Localization](../core-developers/localization#tuning-the-localized-text-caches)       |
+| `struts.ognl.expressionMaxLength`                                                 | 256                | Length of an evaluated OGNL expression                                                               | [below](#apply-a-maximum-allowed-length-on-ognl-expressions)                           |
+
+Two more recommendations:
+
+- When `struts.locale` is not set, the locale used for message lookups is taken from the request. Either configure 
+  a fixed locale with `struts.locale`, or set `struts.locale.validateRequestLocale=true` (since Struts 7.3.0 and 6.11.0, 
+  disabled by default) to restrict request-derived locales to the ones available in the runtime, see 
+  [Validating the request locale](../core-developers/localization#validating-the-request-locale) and 
+  [S2-074](https://cwiki.apache.org/confluence/display/WW/S2-074).
+- A request parameter bound to a `java.math.BigDecimal` property and rendered by a tag or passed into a localized 
+  message could make the framework build a string many orders of magnitude larger than the request. This is fixed in Struts 7.5.0 and 
+  6.13.0, see [S2-076](https://cwiki.apache.org/confluence/display/WW/S2-076), 
+  [S2-084](https://cwiki.apache.org/confluence/display/WW/S2-084) and 
+  [S2-085](https://cwiki.apache.org/confluence/display/WW/S2-085). On an earlier release register 
+  a [type converter](../core-developers/type-conversion) for `java.math.BigDecimal` that rejects values whose scale or 
+  exponent exceeds what the application needs when they are bound, as the bulletins describe. This does not cover 
+  values received through the JSON plugin's request body.
+
+### Handle uploaded files as untrusted input
+
+Use the [Action File Upload](../core-developers/action-file-upload) support and keep its limits on the number and size 
+of files as low as the application allows. Restrict the accepted 
+[file types](../core-developers/action-file-upload#file-types) to the ones the application expects.
+
+The file name and the content type of an upload are supplied by the client. Never use the submitted file name to build 
+the path under which the file is stored, generate the name on the server instead, and do not store uploads in 
+a location from which the container serves or executes content.
+
+### Leave legacy features disabled
+
+Some features exist only for backward compatibility and are disabled by default, or deprecated. Do not enable them 
+in a new application and plan to move away from them in an existing one:
+
+- the legacy `restful` and `restful2` action mappers, deprecated since Struts 7.4.0 and 6.12.0, see 
+  [RestfulActionMapper](../core-developers/restful-action-mapper); for the `restful` mapper see also 
+  [S2-075](https://cwiki.apache.org/confluence/display/WW/S2-075). Use the default action mapper or 
+  the [REST Plugin](../plugins/rest/) instead,
+- the `action:` prefix, controlled by `struts.mapper.action.prefix.enabled` (default `false`), see 
+  [Action prefix](../core-developers/action-mapper#action-prefix),
+- [Dynamic Method Invocation](../core-developers/action-configuration#dynamic-method-invocation), controlled by 
+  `struts.enable.DynamicMethodInvocation` (default `false`).
+
 ## Proactively protecting against OGNL Expression Injections attacks
 
 The framework has a history of critical security bugs, many tied to its use of OGNL technology; Due to its ability to
@@ -411,15 +548,6 @@ framework with a number of additional security capabilities, some of which need 
 
 > **NOTE**: These might break your current app functionality. Before using in production environment, you're recommended
 > to comprehensively test your app UI and functionalities with these enabled.
-
-### Run OGNL expressions inside sandbox
-
-You can do this simply via adding `-Dognl.security.manager` to JVM arguments. OGNL thereupon utilizes Java Security
-Manager to run OGNL expressions (which includes your actions either!) inside a sandbox with no permission. It is worth
-noting that it affects only OGNL expression execution and thereafter OGNL reverts Java Security Manager to its previous
-state.
-
-Note: This feature does not work with JDK 21 and above.
 
 ### Restricting access to the Struts Context (ActionContext)
 
@@ -658,3 +786,14 @@ parents only, never from the request, the user or any other state that changes.
 The `struts.ognlGuard` extension point and the `OgnlGuard` interface let an application define its own rules for
 blocking both raw OGNL expressions and parsed syntax trees. They are deprecated since Struts 7.6.0 and will be removed
 in Struts 8.0.0; they keep working until then.
+
+### Run OGNL expressions inside sandbox
+
+This is a legacy option. It relies on the Java Security Manager, which is deprecated for removal since JDK 17, and
+it does not work with JDK 21 and above. Prefer the [allowlist](#allowlist-capability) and
+the [Struts OGNL Guard](#struts-ognl-guard) described above.
+
+You can enable it by adding `-Dognl.security.manager` to JVM arguments. OGNL thereupon utilizes Java Security
+Manager to run OGNL expressions (which includes your actions either!) inside a sandbox with no permission. It is worth
+noting that it affects only OGNL expression execution and thereafter OGNL reverts Java Security Manager to its previous
+state.
