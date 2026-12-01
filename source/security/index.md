@@ -534,8 +534,65 @@ Please be aware that this list WILL break certain Struts features.
 "/>
 ```
 
+Since Struts 7.6.0 the excluded node types are checked twice: when an expression is parsed, as before, and again by
+OGNL itself right before the expression is evaluated. The second check also covers an expression that was not parsed
+by the framework's own `OgnlUtil`.
+
 #### Extensibility
 
-The Struts OGNL Guard mechanism is extensible, allowing you to define your own rules for blocking access to both raw
-OGNL expressions and compiled syntax trees. To do so, you may use the `struts.ognlGuard` extension point. You may choose
-to override the default implementation or implement the `OgnlGuard` interface directly.
+> Note: since Struts 7.6.0.
+
+A list of node types cannot express every rule. `ognl.ASTCtor`, for instance, stands for both `new Foo()` and
+`new int[10]`, so excluding it forbids both. For a rule that depends on what a node contains, implement
+`org.apache.struts2.ognl.OgnlNodeGuard` and select it with the `struts.ognl.nodeGuard` constant. The guard is asked
+about every node of an expression before any part of it is evaluated; returning `false` for one node refuses the whole
+expression.
+
+Extending OGNL's `ognl.NodeVisitorGuard` gives one `visit` method per node type, each allowing the node unless
+overridden:
+
+```java
+public class NoArrayCreationGuard extends NodeVisitorGuard implements OgnlNodeGuard {
+
+    @Override
+    public Boolean visit(ASTCtor node, Void data) {
+        return !node.isArray();
+    }
+}
+```
+
+Set the constant to the class name:
+
+```xml
+<constant name="struts.ognl.nodeGuard" value="com.example.NoArrayCreationGuard"/>
+```
+
+or declare a bean and refer to it by name:
+
+```xml
+<bean type="org.apache.struts2.ognl.OgnlNodeGuard" name="noArrayCreation" class="com.example.NoArrayCreationGuard"/>
+<constant name="struts.ognl.nodeGuard" value="noArrayCreation"/>
+```
+
+The two settings add up:
+
+| Setting                         | What it does                                              | Default                                |
+|---------------------------------|-----------------------------------------------------------|----------------------------------------|
+| `struts.ognl.excludedNodeTypes` | Refuses every node of a listed type                       | empty, no node type is refused         |
+| `struts.ognl.nodeGuard`         | Selects the `OgnlNodeGuard` asked about every other node  | `StrutsNodeGuard`, which allows them   |
+
+A custom guard is applied on top of `struts.ognl.excludedNodeTypes`, it does not replace the list, and it cannot allow
+a node type the list excludes.
+
+A guard is a singleton and is called from many threads. OGNL asks it once per parsed expression and remembers the
+answer, so a guard must give the same answer for the same node every time: decide from the node, its children and its
+parents only, never from the request, the user or any other state that changes.
+
+`OgnlNodeGuard` is the only type an application implements. `StrutsNodeGuard` is the default implementation, and
+`ContextNodeGuard` is the internal class that combines the list with the selected guard.
+
+##### Before Struts 7.6.0
+
+The `struts.ognlGuard` extension point and the `OgnlGuard` interface let an application define its own rules for
+blocking both raw OGNL expressions and parsed syntax trees. They are deprecated since Struts 7.6.0 and will be removed
+in Struts 8.0.0; they keep working until then.
