@@ -287,6 +287,68 @@ with default implementations. These two interfaces are used by the [Parameters I
 and [Cookie Interceptor](../core-developers/cookie-interceptor) to check if param can be accepted or must be excluded. 
 If you were using `excludeParams` previously please compare patterns used by you with these provided by the framework in default implementation.
 
+#### Parameter node guard
+
+> Note: since Struts 7.6.0.
+
+The accepted and excluded patterns check the text of a parameter or cookie name. Once a name is accepted, the framework
+parses it as an OGNL expression and checks the parsed expression too, before any part of it is evaluated: every node
+has to be allowed by an `org.apache.struts2.ognl.ParameterNodeGuard`. A name with a node the guard refuses is not
+set on the value stack. The refusal is logged at debug level; when `devMode` is on it is reported like any other
+parameter error, and for a cookie the exception propagates from the interceptor.
+
+The default guard, `StrutsParameterNodeGuard`, admits the property paths that the default accepted pattern produces:
+
+| Name                                 | Parsed as                                     |
+|--------------------------------------|-----------------------------------------------|
+| `name`                               | `ASTProperty` with an `ASTConst` child        |
+| `user.name`, `list[0]`, `map['key']` | an `ASTChain` of such properties              |
+| `users(1)`, `users('key')`           | `ASTMethod` with exactly one `ASTConst` child |
+
+Any other node, such as a variable reference (`#foo`), a non-constant index (`list[a]`), a static member, a
+constructor or a method with no argument or several, is refused.
+
+Names accepted by the default patterns are unaffected. An application that widens the accepted names with
+`struts.override.acceptedPatterns` or `struts.additional.acceptedPatterns` to admit other expression shapes has to
+supply a guard that admits them too. Extending the default guard keeps its rules and adds one:
+
+```java
+public class TwoIndexMethodGuard extends StrutsParameterNodeGuard {
+
+    @Override
+    public boolean isAllowed(Node node) {
+        if (node instanceof ASTMethod && node.jjtGetNumChildren() == 2) {
+            return node.jjtGetChild(0) instanceof ASTConst && node.jjtGetChild(1) instanceof ASTConst;
+        }
+        return super.isAllowed(node);
+    }
+}
+```
+
+Set the `struts.ognl.parameterNodeGuard` constant to the class name:
+
+```xml
+<constant name="struts.ognl.parameterNodeGuard" value="com.example.TwoIndexMethodGuard"/>
+```
+
+or declare a bean and refer to it by name:
+
+```xml
+<bean type="org.apache.struts2.ognl.ParameterNodeGuard" name="twoIndexMethod" class="com.example.TwoIndexMethodGuard"/>
+<constant name="struts.ognl.parameterNodeGuard" value="twoIndexMethod"/>
+```
+
+The guard is asked about every node of the parsed name, children included, so it only needs to judge one node at a
+time. A guard that implements `ParameterNodeGuard` directly must therefore also allow the `ASTChain` and `ASTConst`
+nodes of the names it expects. It is a singleton and is called from many threads, so it must decide from the node and its children only, never
+from the request or any other state that changes.
+
+This guard applies only to names bound from a request, through the [Parameters Interceptor](../core-developers/parameters-interceptor),
+the `ActionMappingParametersInterceptor` and the [Cookie Interceptor](../core-developers/cookie-interceptor).
+Expressions in templates, results and validators are not affected by it. The [Struts OGNL Guard](#struts-ognl-guard)
+covers every evaluated expression, parameter names included: `struts.ognl.excludedNodeTypes` and
+`struts.ognl.nodeGuard` still apply to them, and the parameter node guard is checked on top.
+
 ### Strict Method Invocation
 
 This mechanism was introduced in version 2.5. It allows control what methods can be accessed with the bang "!" operator 
