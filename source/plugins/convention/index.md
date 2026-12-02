@@ -294,6 +294,11 @@ The "foo" action will be executed, because no result is found, the Convention pl
 "foo-bar" on the same package where "foo" is defined. If such an action is found, it will be invoked using 
 the "chain" result.
 
+Since Struts 7.6.0, if "foo-bar" has opted in as a forward target (with `@ForwardTarget` on its class), it is invoked
+using the [Forward Result](../../core-developers/forward-result) instead. The implicit forward hands off no values,
+only request parameters; see [Convention plugin](../../core-developers/forward-result#convention-plugin) for how
+to hand off values with an explicit `@Result(type = "forward")`.
+
 ## XWork packages
 
 Actions are placed on a custom XWork package which prevents conflicts. The name of this package is based on the Java 

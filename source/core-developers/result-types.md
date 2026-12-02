@@ -23,6 +23,7 @@ own applications.
 
 |[Chain Result](chain-result)|Used for [Action Chaining](action-chaining)|
 |[Dispatcher Result](dispatcher-result)|Used for web resource integration, including _JSP_  integration|
+|[Forward Result](forward-result)|Used to run another, opted-in action in the same request (since Struts 7.6.0), the replacement for [Action Chaining](action-chaining)|
 |[FreeMarker Result](freemarker-result)|Used for _FreeMarker_  integration|
 |[HttpHeader Result](httpheader-result)|Used to control special HTTP behaviors|
 |[Redirect Result](redirect-result)|Used to redirect to another URL (web resource)|

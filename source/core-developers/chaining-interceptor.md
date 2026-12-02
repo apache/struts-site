@@ -8,6 +8,11 @@ parent:
 
 # Chaining Interceptor
 
+{:.alert .alert-info}
+Since Struts 7.6.0, the [Forward Result](forward-result) replaces chaining. Instead of copying every property, it hands
+off only the values listed in its `pass` parameter, to setters annotated with `@ForwardParameter`, through the
+`forwardParams` interceptor.
+
 ## Description
 
 An interceptor that copies all the properties of every object in the value stack to the currently executing object,
