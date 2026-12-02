@@ -8,6 +8,11 @@ parent:
 
 # Chain Result
 
+{:.alert .alert-info}
+Since Struts 7.6.0 the [Forward Result](forward-result) is the recommended replacement: the target must opt in and
+only explicitly named values cross over. `chain` is planned to be deprecated in Struts 7.7.0 and removed in Struts 8.0.0,
+see [Migrating from chain](forward-result#migrating-from-chain).
+
 This result invokes an entire other action, complete with it's own interceptor stack and result.
 
 ## Parameters

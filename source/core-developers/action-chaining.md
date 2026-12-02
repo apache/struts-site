@@ -14,6 +14,12 @@ with a [Chaining Interceptor](chaining-interceptor).
 
 > As a rule, Action Chaining is not recommended. First explore other options, such as the `Redirect After Post` technique.
 
+{:.alert .alert-info}
+Since Struts 7.6.0, use the [Forward Result](forward-result) for a server-side transfer between actions. It runs only
+targets that opted in, gives the target a fresh value stack and hands off only values named on both sides. Action
+chaining is planned to be deprecated in Struts 7.7.0 and removed in Struts 8.0.0, see
+[Migrating from chain](forward-result#migrating-from-chain).
+
 ## Chain Result
 
 The [Chain Result](chain-result) is a result type that invokes an Action with its own Interceptor Stack and Result. 
