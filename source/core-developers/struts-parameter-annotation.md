@@ -278,10 +278,7 @@ This covers the case where the whole collection is assigned at once (name
 
 When the collection is instead populated **element by element** through indexed
 names — `mySelection[0]`, `mySelection[1]` — the annotation must be on the
-**getter** with `depth = 1`, because each element path contains one bracket. This
-is how JSON and REST payloads bind a collection of simple types: a body such as
-`{"mySelection":["A","B"]}` populates `mySelection[0]` and `mySelection[1]`, so
-the getter must be annotated for the elements to be accepted.
+**getter** with `depth = 1`, because each element path contains one bracket.
 ```java
 public class MyAction {
     private List<String> mySelection;
@@ -291,6 +288,35 @@ public class MyAction {
         return mySelection;
     }
     // ... setter
+}
+```
+
+A request body such as `{"mySelection":["A","B"]}` is handled differently by the two
+plugins that read one:
+
+- The [REST plugin](../../plugins/rest) assigns the whole collection through the
+  setter, as a checkbox list does, so the annotated setter is enough. The same holds
+  for an array or a `Map` of simple types.
+- The [JSON plugin](../../plugins/json) checks the property itself (`mySelection`)
+  and then each element (`mySelection[0]`), so it needs **both** the annotated setter
+  and the getter annotated with `depth = 1`. With only the setter annotated the
+  collection is assigned empty.
+
+In both plugins the property itself is checked against the setter first, so
+annotating only the getter binds nothing from a request body.
+```java
+public class MyAction {
+    private List<String> mySelection;
+
+    @StrutsParameter(depth = 1)
+    public List<String> getMySelection() {
+        return mySelection;
+    }
+
+    @StrutsParameter
+    public void setMySelection(List<String> mySelection) {
+        this.mySelection = mySelection;
+    }
 }
 ```
 
@@ -317,7 +343,8 @@ The same rule applies to JSON and REST payloads: a body such as
 `{"users":[{"name":"John"}]}` populates `users[0].name`, so the `getUsers()` getter
 must be annotated with `depth = 2` for the nested value to be accepted. Annotating
 only the setter is not enough — the JSON/REST authorization checks the getter when
-descending into the collection's elements.
+descending into the collection's elements — and neither is annotating only the
+getter: for a request body the `users` property itself is checked against the setter.
 
 ### Complex object
 
@@ -349,4 +376,7 @@ public class MyAction {
     }
 }
 ```
-This allows requests like `user.name=John`.
+This allows requests like `user.name=John`. A JSON or REST request body such as
+`{"user":{"name":"John"}}` also needs the annotated setter from the previous
+section: for a body the `user` property itself is checked against the setter
+before its properties are checked against the getter.
