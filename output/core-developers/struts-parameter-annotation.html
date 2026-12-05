@@ -468,10 +468,7 @@ collection or map needs <code class="language-plaintext highlighter-rouge">depth
 
 <p>When the collection is instead populated <strong>element by element</strong> through indexed
 names — <code class="language-plaintext highlighter-rouge">mySelection[0]</code>, <code class="language-plaintext highlighter-rouge">mySelection[1]</code> — the annotation must be on the
-<strong>getter</strong> with <code class="language-plaintext highlighter-rouge">depth = 1</code>, because each element path contains one bracket. This
-is how JSON and REST payloads bind a collection of simple types: a body such as
-<code class="language-plaintext highlighter-rouge">{"mySelection":["A","B"]}</code> populates <code class="language-plaintext highlighter-rouge">mySelection[0]</code> and <code class="language-plaintext highlighter-rouge">mySelection[1]</code>, so
-the getter must be annotated for the elements to be accepted.</p>
+<strong>getter</strong> with <code class="language-plaintext highlighter-rouge">depth = 1</code>, because each element path contains one bracket.</p>
 <div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyAction</span> <span class="o">{</span>
     <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">mySelection</span><span class="o">;</span>
 
@@ -480,6 +477,36 @@ the getter must be annotated for the elements to be accepted.</p>
         <span class="k">return</span> <span class="n">mySelection</span><span class="o">;</span>
     <span class="o">}</span>
     <span class="c1">// ... setter</span>
+<span class="o">}</span>
+</code></pre></div></div>
+
+<p>A request body such as <code class="language-plaintext highlighter-rouge">{"mySelection":["A","B"]}</code> is handled differently by the two
+plugins that read one:</p>
+
+<ul>
+  <li>The <a href="../../plugins/rest">REST plugin</a> assigns the whole collection through the
+setter, as a checkbox list does, so the annotated setter is enough. The same holds
+for an array or a <code class="language-plaintext highlighter-rouge">Map</code> of simple types.</li>
+  <li>The <a href="../../plugins/json">JSON plugin</a> checks the property itself (<code class="language-plaintext highlighter-rouge">mySelection</code>)
+and then each element (<code class="language-plaintext highlighter-rouge">mySelection[0]</code>), so it needs <strong>both</strong> the annotated setter
+and the getter annotated with <code class="language-plaintext highlighter-rouge">depth = 1</code>. With only the setter annotated the
+collection is assigned empty.</li>
+</ul>
+
+<p>In both plugins the property itself is checked against the setter first, so
+annotating only the getter binds nothing from a request body.</p>
+<div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">MyAction</span> <span class="o">{</span>
+    <span class="kd">private</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">mySelection</span><span class="o">;</span>
+
+    <span class="nd">@StrutsParameter</span><span class="o">(</span><span class="n">depth</span> <span class="o">=</span> <span class="mi">1</span><span class="o">)</span>
+    <span class="kd">public</span> <span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="nf">getMySelection</span><span class="o">()</span> <span class="o">{</span>
+        <span class="k">return</span> <span class="n">mySelection</span><span class="o">;</span>
+    <span class="o">}</span>
+
+    <span class="nd">@StrutsParameter</span>
+    <span class="kd">public</span> <span class="kt">void</span> <span class="nf">setMySelection</span><span class="o">(</span><span class="nc">List</span><span class="o">&lt;</span><span class="nc">String</span><span class="o">&gt;</span> <span class="n">mySelection</span><span class="o">)</span> <span class="o">{</span>
+        <span class="k">this</span><span class="o">.</span><span class="na">mySelection</span> <span class="o">=</span> <span class="n">mySelection</span><span class="o">;</span>
+    <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div></div>
 
@@ -505,7 +532,8 @@ for indexing into the collection, not for nesting within the element.</p>
 <code class="language-plaintext highlighter-rouge">{"users":[{"name":"John"}]}</code> populates <code class="language-plaintext highlighter-rouge">users[0].name</code>, so the <code class="language-plaintext highlighter-rouge">getUsers()</code> getter
 must be annotated with <code class="language-plaintext highlighter-rouge">depth = 2</code> for the nested value to be accepted. Annotating
 only the setter is not enough — the JSON/REST authorization checks the getter when
-descending into the collection’s elements.</p>
+descending into the collection’s elements — and neither is annotating only the
+getter: for a request body the <code class="language-plaintext highlighter-rouge">users</code> property itself is checked against the setter.</p>
 
 <h3 id="complex-object">Complex object</h3>
 
@@ -535,7 +563,10 @@ descending into the collection’s elements.</p>
     <span class="o">}</span>
 <span class="o">}</span>
 </code></pre></div></div>
-<p>This allows requests like <code class="language-plaintext highlighter-rouge">user.name=John</code>.</p>
+<p>This allows requests like <code class="language-plaintext highlighter-rouge">user.name=John</code>. A JSON or REST request body such as
+<code class="language-plaintext highlighter-rouge">{"user":{"name":"John"}}</code> also needs the annotated setter from the previous
+section: for a body the <code class="language-plaintext highlighter-rouge">user</code> property itself is checked against the setter
+before its properties are checked against the getter.</p>
 
   </section>
 </article>

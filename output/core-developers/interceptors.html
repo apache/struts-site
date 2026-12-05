@@ -285,6 +285,7 @@ than reiterate the same list of Interceptors, we can bundle these Interceptors t
     <span class="nt">&lt;package</span> <span class="na">name=</span><span class="s">"struts-default"</span> <span class="na">abstract=</span><span class="s">"true"</span><span class="nt">&gt;</span>
         <span class="nt">&lt;result-types&gt;</span>
             <span class="nt">&lt;result-type</span> <span class="na">name=</span><span class="s">"chain"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.result.ActionChainResult"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;result-type</span> <span class="na">name=</span><span class="s">"forward"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.result.ActionForwardResult"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;result-type</span> <span class="na">name=</span><span class="s">"dispatcher"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.result.ServletDispatcherResult"</span> <span class="na">default=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;result-type</span> <span class="na">name=</span><span class="s">"freemarker"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.views.freemarker.FreemarkerResult"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;result-type</span> <span class="na">name=</span><span class="s">"httpheader"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.result.HttpHeaderResult"</span><span class="nt">/&gt;</span>
@@ -317,6 +318,7 @@ than reiterate the same list of Interceptors, we can bundle these Interceptors t
             <span class="nt">&lt;interceptor</span> <span class="na">name=</span><span class="s">"scopedModelDriven"</span>
                          <span class="na">class=</span><span class="s">"org.apache.struts2.interceptor.ScopedModelDrivenInterceptor"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;interceptor</span> <span class="na">name=</span><span class="s">"params"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.interceptor.parameter.ParametersInterceptor"</span><span class="nt">/&gt;</span>
+            <span class="nt">&lt;interceptor</span> <span class="na">name=</span><span class="s">"forwardParams"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.interceptor.ForwardParametersInterceptor"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;interceptor</span> <span class="na">name=</span><span class="s">"paramRemover"</span> <span class="na">class=</span><span class="s">"org.apache.struts2.interceptor.ParameterRemoverInterceptor"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;interceptor</span> <span class="na">name=</span><span class="s">"actionMappingParams"</span>
                          <span class="na">class=</span><span class="s">"org.apache.struts2.interceptor.ActionMappingParametersInterceptor"</span><span class="nt">/&gt;</span>
@@ -358,6 +360,7 @@ than reiterate the same list of Interceptors, we can bundle these Interceptors t
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"multiselect"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"actionMappingParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"params"</span><span class="nt">/&gt;</span>
+                <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"forwardParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"conversionError"</span><span class="nt">/&gt;</span>
             <span class="nt">&lt;/interceptor-stack&gt;</span>
 
@@ -422,6 +425,7 @@ than reiterate the same list of Interceptors, we can bundle these Interceptors t
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"staticParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"actionMappingParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"params"</span><span class="nt">/&gt;</span>
+                <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"forwardParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"conversionError"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"validation"</span><span class="nt">&gt;</span>
                     <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"excludeMethods"</span><span class="nt">&gt;</span>input,back,cancel,browse<span class="nt">&lt;/param&gt;</span>
@@ -464,6 +468,7 @@ than reiterate the same list of Interceptors, we can bundle these Interceptors t
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"staticParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"actionMappingParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"params"</span><span class="nt">/&gt;</span>
+                <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"forwardParams"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"conversionError"</span><span class="nt">/&gt;</span>
                 <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"coep"</span><span class="nt">&gt;</span>
                     <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"disabled"</span><span class="nt">&gt;</span>false<span class="nt">&lt;/param&gt;</span>
