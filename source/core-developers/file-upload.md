@@ -327,12 +327,19 @@ Notice the locations of these settings in the following example:
 
 ### Normal Field Size Limit
 
-Since Struts 6.1.2.1 a new option has been introduced to limit the size of a normal string field in the multipart request.
-The defeault limit is set to 4096 bytes:
+Since Struts 6.1.2.1 a new option has been introduced to limit the size of a normal (non-file) form field in the
+multipart request. The default limit is 4096:
 
 ```
 struts.multipart.maxStringLength=4096
 ```
+
+The limit applies to both the `jakarta` and the `jakarta-stream` parser. On Struts 7.x it is counted in characters;
+on Struts 6.x it is counted in bytes, so a field with multibyte characters reaches the limit sooner. Set it to `-1` to
+disable the limit (since Struts 7.6.0 and 6.14.0).
+
+A field over the limit is not bound to the action: it is dropped, and the
+`struts.messages.upload.error.parameter.too.long` error is added.
 
 This options prevents attacks, which consists of multiple large objects in the multipart request. Such attack can exhaust 
 the available memory and finally produce `OutOfMemoryException`. If the limit is too low you can increase it by defining
