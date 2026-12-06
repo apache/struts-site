@@ -251,7 +251,7 @@ multipart request. The default limit is 4096:
 struts.multipart.maxStringLength=4096
 ```
 
-The limit applies to both the `jakarta` and the `jakarta-stream` parser. Since Struts 7.6.0 it is counted in characters;
+The limit applies to both the `jakarta` and the `jakarta-stream` parser. On Struts 7.x it is counted in characters;
 on Struts 6.x it is counted in bytes, so a field with multibyte characters reaches the limit sooner. Set it to `-1` to
 disable the limit (since Struts 7.6.0 and 6.14.0).
 
