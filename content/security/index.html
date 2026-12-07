@@ -477,6 +477,19 @@ is set to <code class="language-plaintext highlighter-rouge">true</code>, on the
 <a href="../tag-developers/tag-syntax#escaping-body-of-a-tag">Escaping body of a tag</a>.</li>
 </ul>
 
+<p>The <code class="language-plaintext highlighter-rouge">&lt;s:url&gt;</code> and <code class="language-plaintext highlighter-rouge">&lt;s:webjar&gt;</code> tags write a URL, not markup, and do not HTML-escape it. Before Struts 7.6.0 
+the <code class="language-plaintext highlighter-rouge">value</code> and <code class="language-plaintext highlighter-rouge">anchor</code> attributes of <code class="language-plaintext highlighter-rouge">&lt;s:url&gt;</code> and the file path given to <code class="language-plaintext highlighter-rouge">&lt;s:webjar&gt;</code> were written unencoded. 
+Since Struts 7.6.0 they are percent-encoded, but in <code class="language-plaintext highlighter-rouge">value</code> and <code class="language-plaintext highlighter-rouge">anchor</code> only the characters that are never valid 
+in a URL, such as a space, <code class="language-plaintext highlighter-rouge">"</code>, <code class="language-plaintext highlighter-rouge">&lt;</code> and <code class="language-plaintext highlighter-rouge">&gt;</code>, are encoded, so <code class="language-plaintext highlighter-rouge">'</code> and <code class="language-plaintext highlighter-rouge">&amp;</code> are kept. <code class="language-plaintext highlighter-rouge">&lt;s:url&gt;</code> does not check 
+the scheme of <code class="language-plaintext highlighter-rouge">value</code>, so a <code class="language-plaintext highlighter-rouge">javascript:</code> URL is written too. Do not build these attributes from a request value. 
+If you have to, check the scheme, store the URL with <code class="language-plaintext highlighter-rouge">var</code> and write it with <code class="language-plaintext highlighter-rouge">&lt;s:property&gt;</code> (which HTML-escapes it) 
+inside a double-quoted attribute. Set <code class="language-plaintext highlighter-rouge">escapeAmp="false"</code> on <code class="language-plaintext highlighter-rouge">&lt;s:url&gt;</code> so the <code class="language-plaintext highlighter-rouge">&amp;</code> between parameters is not 
+escaped twice:</p>
+
+<div class="language-jsp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;s:url </span><span class="na">var=</span><span class="s">"nextUrl"</span><span class="na"> value=</span><span class="s">"%{nextPage}"</span><span class="na"> escapeAmp=</span><span class="s">"false"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;a</span> <span class="na">href=</span><span class="s">"</span><span class="nt">&lt;s:property </span><span class="na">value=</span><span class="s">"#nextUrl"</span><span class="nt">/&gt;</span><span class="s">"</span><span class="nt">&gt;</span>Next<span class="nt">&lt;/a&gt;</span>
+</code></pre></div></div>
+
 <p>Two defects in the escaping applied by the tags were fixed in Struts 7.5.0 and 6.13.0: additional tag attributes 
 rendered by the <a href="../plugins/javatemplates/">Javatemplates Plugin</a> 
 (<a href="https://cwiki.apache.org/confluence/display/WW/S2-083">S2-083</a>) and the <code class="language-plaintext highlighter-rouge">doubleselect</code> tag used with 
