@@ -23,6 +23,10 @@ The tag emits a plain URL string, so it composes with [script](script-tag), [lin
 `<script>` element. See [Static Content](../core-developers/static-content#webjars-support) for the serving pipeline and
 configuration constants.
 
+The tag does not HTML-escape the URL. Since Struts 7.6.0 it percent-encodes each segment of the path, so give `path`
+unencoded, otherwise it is encoded twice: `a b.js` produces `a%20b.js`, while `a%20b.js` produces `a%2520b.js`.
+Before 7.6.0 the path was written unencoded. See [Security](../security/#use-struts-tags-instead-of-raw-el-expressions).
+
 {% remote_file_content https://raw.githubusercontent.com/apache/struts/main/core/src/site/resources/tags/webjar-description.html %}
 
 ## Attributes

@@ -278,14 +278,14 @@ a request:
   is set to `true`, on the tag or globally with `struts.ui.escapeHtmlBody`, see 
   [Escaping body of a tag](../tag-developers/tag-syntax#escaping-body-of-a-tag).
 
-The `<s:url>` and `<s:webjar>` tags write a URL, not markup, and do not HTML-escape it. Before Struts 7.6.0 
-the `value` and `anchor` attributes of `<s:url>` and the file path given to `<s:webjar>` were written unencoded. 
-Since Struts 7.6.0 they are percent-encoded, but in `value` and `anchor` only the characters that are never valid 
-in a URL, such as a space, `"`, `<` and `>`, are encoded, so `'` and `&` are kept. `<s:url>` does not check 
-the scheme of `value`, so a `javascript:` URL is written too. Do not build these attributes from a request value. 
-If you have to, check the scheme, store the URL with `var` and write it with `<s:property>` (which HTML-escapes it) 
-inside a double-quoted attribute. Set `escapeAmp="false"` on `<s:url>` so the `&` between parameters is not 
-escaped twice:
+The `<s:url>` and `<s:webjar>` tags write a URL, not markup, and do not HTML-escape it. Before Struts 7.6.0 the 
+`anchor` attribute and the part of `value` before `?` of `<s:url>`, and the file path given to `<s:webjar>`, were 
+written unencoded. Since Struts 7.6.0 they are percent-encoded, but in `value` and `anchor` only the characters that 
+are never valid in a URL, such as a space, `"`, `<` and `>`, are encoded, so `'` and `&` are kept. `<s:url>` does 
+not check the scheme of `value`, so a `javascript:` URL is written too. Do not build these attributes from a request 
+value. If you have to, check the scheme, store the URL with `var` and write it with `<s:property>` (which 
+HTML-escapes it) inside a double-quoted attribute. Set `escapeAmp="false"` on `<s:url>` so the `&` between 
+parameters is not escaped twice:
 
 ```jsp
 <s:url var="nextUrl" value="%{nextPage}" escapeAmp="false"/>
