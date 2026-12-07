@@ -326,6 +326,12 @@ struts.devMode = false
 ### valid values are: true, false (false is the default)
 struts.validators.skipValidatorsOnConversionError = false
 
+### When set to true, a validator param that cannot be converted to its property type
+### (for example &lt;param name="min"&gt;01/02/2026&lt;/param&gt; on a localdate validator) fails
+### building the validator instead of being logged and left unset, which would turn the check off.
+### valid values are: true, false (false is the default; planned to become true in 8.0.0, WW-5892)
+struts.validators.failOnUnconvertibleParam = false
+
 ### when set to true, resource bundles will be reloaded on _every_ request.
 ### this is good during development, but should never be used in production
 # struts.i18n.reload=false
@@ -542,6 +548,9 @@ struts.ognl.expressionMaxLength=256
 ### - dateTimeFormatter (based on Java 8 Date/Time API)
 ### These formatters are using a slightly different patterns, please check JavaDocs of both and more details is in WW-5016
 struts.date.formatter=dateTimeFormatter
+
+### Defines which named instance of TagEscaper escapes the values of the property and text tags
+struts.tag.escaper=struts
 
 ### When true, ISO date-times converted to java.util.Date honour their offset, so a trailing Z means UTC
 ### (e.g. 2026-10-25T05:14:42.000Z from JavaScript's Date.toISOString()). Defaults to false, which reads
