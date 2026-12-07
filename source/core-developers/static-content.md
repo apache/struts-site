@@ -127,7 +127,7 @@ locator can resolve to a real WebJar are served. Disabled, unresolved, traversal
 ### Customizing resolution
 
 URL resolution is provided by the `org.apache.struts2.webjars.WebJarUrlProvider` container bean (default implementation
-`DefaultWebJarUrlProvider`), which exposes `resolveResourcePath(String)` and `resolveUrl(String, HttpServletRequest)`.
+`StrutsWebJarUrlProvider`), which exposes `resolveResourcePath(String)` and `resolveUrl(String, HttpServletRequest)`.
 Plugins and applications can replace it by declaring their own bean:
 
 ```xml
