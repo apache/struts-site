@@ -67,9 +67,9 @@ format.money={0,number,currency}
 
 For more about formatting text, see
 
-1. [http://java.sun.com/j2se/1.4.2/docs/api/java/text/MessageFormat.html](http://java.sun.com/j2se/1.4.2/docs/api/java/text/MessageFormat)
+1. [MessageFormat](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/text/MessageFormat.html)
 
-2. [http://java.sun.com/docs/books/tutorial/i18n/format/decimalFormat.html](http://java.sun.com/docs/books/tutorial/i18n/format/decimalFormat)
+2. [DecimalFormat](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/text/DecimalFormat.html)
 
 ### If you wish to use i18n in your tag attributes
 
@@ -84,3 +84,32 @@ Instead, you should use the `getText()` method that you inherit when your Action
 ```jsp
 <s:textfield name="lastName" label="getText('person.lastName')" ../>
 ```
+
+## Escaping
+
+The message read from the resource bundle is the application's own markup, so the tag writes it as it is. Set 
+`escapeHtml="true"` to escape the whole message instead, including any markup it contains.
+
+Since Struts 7.6.0 the values of the nested `<s:param>` tags can be HTML-escaped before they are formatted into 
+the message, leaving the markup of the message in place. Set `escapeHtmlParams="true"` on the tag, or enable it for 
+all text tags with the `struts.ui.escapeHtmlParams` constant; the attribute takes precedence over the constant. 
+Numbers and dates are not escaped, so `{0,number}` and `{0,date}` keep formatting. Param escaping is skipped when 
+`escapeHtml` or `escapeXml` already escapes the whole message.
+
+```
+greeting=Hello <b>{0}</b>
+```
+
+```jsp
+<s:text name="greeting" escapeHtmlParams="true">
+    <s:param value="user.name"/>
+</s:text>
+```
+
+With `user.name` set to `<i>Bob</i>` the tag writes `Hello <b>&lt;i&gt;Bob&lt;/i&gt;</b>`.
+
+```xml
+<constant name="struts.ui.escapeHtmlParams" value="true"/>
+```
+
+Use either of them whenever a parameter can come from a request.
