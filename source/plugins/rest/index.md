@@ -373,6 +373,18 @@ An API that accepts JSON or XML payloads larger than 2 MB must raise `struts.res
 otherwise those requests start failing.
 {:.alert .alert-warning}
 
+### Number limits in request bodies
+
+Since Struts 7.6.0 the built-in content type handlers reject a `BigDecimal` in a request body that has more than 340
+integer digits, so `1E400` no longer binds ([WW-5903](https://issues.apache.org/jira/browse/WW-5903)). This is the
+limit [type conversion](../../core-developers/type-conversion.html) applies to request parameters. The XStream and
+Juneau handlers, and the Jackson handlers for a `BigDecimal` used as a map key, also reject text longer than 1000
+characters. The limits are fixed and have no setting.
+
+The XStream handler registers its `BigDecimal` converter on the instance returned by an `XStreamProvider` as well, so
+it takes the place of a `BigDecimal` converter the provider registered at the default priority. A custom
+`ContentTypeHandler` is not covered and has to apply its own limit.
+
 ### Resource isolation in restDefaultStack
 
 Since Struts 7.4.0 and 6.12.0 `restDefaultStack` contains the [`coep`](/core-developers/coep-interceptor),
