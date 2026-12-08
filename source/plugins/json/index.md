@@ -681,6 +681,12 @@ part of the same change, line terminators are no longer stripped while reading: 
 between tokens, but an unescaped control character inside a string value is now preserved rather than silently removed.
 {:.alert .alert-info}
 
+Since Struts 7.6.0 a JSON string bound to a `BigDecimal` or `BigInteger` property is rejected when it is longer than
+1000 characters, and one bound to a `BigDecimal` property when it has more than 340 integer digits, so the string
+`"1E400"` no longer binds ([WW-5903](https://issues.apache.org/jira/browse/WW-5903)). These are the limits
+[type conversion](../../core-developers/type-conversion.html) applies to request parameters; they are fixed and have
+no constant.
+
 The reader and writer implementations are also pluggable via
 `struts.json.reader` and `struts.json.writer` (both default to `struts`).
 

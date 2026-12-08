@@ -40,6 +40,13 @@ for a type, still receive the raw value. Arrays and collections are trimmed per 
 Since Struts 7.5.0 a numeric string longer than 1000 characters is rejected when converted to a boxed number type,
 `BigInteger` or `BigDecimal`, and reported as the usual conversion error for the field.
 
+Since Struts 7.6.0 a value converted to `BigDecimal` is also rejected when it has more than 340 integer digits, that is
+digits left of the decimal point once the number is written out in full, and is reported the same way
+([WW-5903](https://issues.apache.org/jira/browse/WW-5903)). The count follows the value rather than the text, so
+`1E400` is rejected although it is five characters long. The limit covers every `double`, the widest of which has 309
+integer digits; fraction digits are not counted. The [JSON plugin](../plugins/json/#deserialization-limits) and the
+[REST plugin](../plugins/rest/#number-limits-in-request-bodies) apply the same limit to request bodies.
+
 ### Dates
 
 A request value is converted to a date or time property by trying a list of formats in order and using the first one
