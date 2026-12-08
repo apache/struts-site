@@ -376,8 +376,9 @@ otherwise those requests start failing.
 ### Number limits in request bodies
 
 Since Struts 7.6.0 the built-in content type handlers reject a `BigDecimal` in a request body that has more than 340
-integer digits, so `1E400` no longer binds ([WW-5903](https://issues.apache.org/jira/browse/WW-5903)). This is the
-limit [type conversion](../../core-developers/type-conversion.html) applies to request parameters. The XStream and
+integer digits or more than 340 fraction digits, so `1E400` and `1E-400` no longer bind
+([WW-5903](https://issues.apache.org/jira/browse/WW-5903)). These are the
+limits [type conversion](../../core-developers/type-conversion.html) applies to request parameters. The XStream and
 Juneau handlers, and the Jackson handlers for a `BigDecimal` used as a map key, also reject text longer than 1000
 characters. The limits are fixed and have no setting.
 
