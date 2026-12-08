@@ -206,6 +206,14 @@ If no value is found on the stack, the key of the message will be written out.</
         <td class="tag-attribute">Whether to escape HTML. When false the value is emitted as raw HTML, an XSS risk unless the value is trusted</td>
     </tr>
     <tr>
+        <td class="tag-attribute">escapeHtmlParams</td>
+        <td class="tag-attribute">false</td>
+        <td class="tag-attribute">false</td>
+        <td class="tag-attribute">false</td>
+        <td class="tag-attribute">Boolean</td>
+        <td class="tag-attribute">Whether to HTML-escape the values of nested param tags before they are formatted into the message; the message itself is not escaped. Skipped when escapeHtml or escapeXml is set. Defaults to the struts.ui.escapeHtmlParams setting</td>
+    </tr>
+    <tr>
         <td class="tag-attribute">escapeJavaScript</td>
         <td class="tag-attribute">false</td>
         <td class="tag-attribute">false</td>
@@ -287,10 +295,10 @@ through the framework in the second example.</p>
 
 <ol>
   <li>
-    <p><a href="http://java.sun.com/j2se/1.4.2/docs/api/java/text/MessageFormat">http://java.sun.com/j2se/1.4.2/docs/api/java/text/MessageFormat.html</a></p>
+    <p><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/text/MessageFormat.html">MessageFormat</a></p>
   </li>
   <li>
-    <p><a href="http://java.sun.com/docs/books/tutorial/i18n/format/decimalFormat">http://java.sun.com/docs/books/tutorial/i18n/format/decimalFormat.html</a></p>
+    <p><a href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/text/DecimalFormat.html">DecimalFormat</a></p>
   </li>
 </ol>
 
@@ -305,6 +313,32 @@ through the framework in the second example.</p>
 
 <div class="language-jsp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;s:textfield </span><span class="na">name=</span><span class="s">"lastName"</span><span class="na"> label=</span><span class="s">"getText('person.lastName')"</span> ..<span class="nt">/&gt;</span>
 </code></pre></div></div>
+
+<h2 id="escaping">Escaping</h2>
+
+<p>The message read from the resource bundle is the application’s own markup, so the tag writes it as it is. Set 
+<code class="language-plaintext highlighter-rouge">escapeHtml="true"</code> to escape the whole message instead, including any markup it contains.</p>
+
+<p>Since Struts 7.6.0 the values of the nested <code class="language-plaintext highlighter-rouge">&lt;s:param&gt;</code> tags can be HTML-escaped before they are formatted into 
+the message, leaving the markup of the message in place. Set <code class="language-plaintext highlighter-rouge">escapeHtmlParams="true"</code> on the tag, or enable it for 
+all text tags with the <code class="language-plaintext highlighter-rouge">struts.ui.escapeHtmlParams</code> constant; the attribute takes precedence over the constant. 
+Numbers and dates are not escaped, so <code class="language-plaintext highlighter-rouge">{0,number}</code> and <code class="language-plaintext highlighter-rouge">{0,date}</code> keep formatting. Param escaping is skipped when 
+<code class="language-plaintext highlighter-rouge">escapeHtml</code> or <code class="language-plaintext highlighter-rouge">escapeXml</code> already escapes the whole message.</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>greeting=Hello &lt;b&gt;{0}&lt;/b&gt;
+</code></pre></div></div>
+
+<div class="language-jsp highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;s:text </span><span class="na">name=</span><span class="s">"greeting"</span><span class="na"> escapeHtmlParams=</span><span class="s">"true"</span><span class="nt">&gt;</span>
+    <span class="nt">&lt;s:param </span><span class="na">value=</span><span class="s">"user.name"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;/s:text&gt;</span>
+</code></pre></div></div>
+
+<p>With <code class="language-plaintext highlighter-rouge">user.name</code> set to <code class="language-plaintext highlighter-rouge">&lt;i&gt;Bob&lt;/i&gt;</code> the tag writes <code class="language-plaintext highlighter-rouge">Hello &lt;b&gt;&amp;lt;i&amp;gt;Bob&amp;lt;/i&amp;gt;&lt;/b&gt;</code>.</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ui.escapeHtmlParams"</span> <span class="na">value=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>Use either of them whenever a parameter can come from a request.</p>
 
   </section>
 </article>
