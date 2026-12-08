@@ -276,7 +276,10 @@ a request:
 - `escapeHtml="false"` on the `<s:property>` tag writes the value as it is,
 - the body of the `<s:a>`, `<s:submit>` and `<s:component>` tags is written as markup unless `escapeHtmlBody` 
   is set to `true`, on the tag or globally with `struts.ui.escapeHtmlBody`, see 
-  [Escaping body of a tag](../tag-developers/tag-syntax#escaping-body-of-a-tag).
+  [Escaping body of a tag](../tag-developers/tag-syntax#escaping-body-of-a-tag),
+- the `<s:text>` tag writes its message from the resource bundle as it is (the message is the application's own 
+  markup). Since Struts 7.6.0 the values of its `<s:param>` tags are HTML-escaped when `escapeHtmlParams` is set to 
+  `true`, on the tag or globally with `struts.ui.escapeHtmlParams`, see [Text tag](../tag-developers/text-tag#escaping).
 
 The `<s:url>` and `<s:webjar>` tags write a URL, not markup, and do not HTML-escape it. Before Struts 7.6.0 the 
 `anchor` attribute and the part of `value` before `?` of `<s:url>`, and the file path given to `<s:webjar>`, were 
