@@ -101,6 +101,14 @@ The parameter names the framework already excludes (see [Accepted / Excluded Pat
 stay excluded, there is no need to copy them. Do not use the older `excludeParams` param for this: it is deprecated 
 since 7.6.0 and **replaces** the excluded patterns of the framework instead of adding to them.
 
+Before 7.6.0 there is no `additionalExcludeParams`. Use the `struts.additional.excludedPatterns` constant instead 
+of `excludeParams`. It keeps the patterns of the framework too, but it applies globally, to every interceptor stack 
+of the application:
+
+```xml
+<constant name="struts.additional.excludedPatterns" value="submit"/>
+```
+
 ## Example Application
 
 Download the example application, [exclude-params](https://github.com/apache/struts-examples/tree/main/exclude-parameters) 
@@ -115,6 +123,6 @@ It's a nice feature of the Struts framework that it logs during development whic
 be processed. During development of a Struts web application it's a good practice to review these log messages to determine 
 if there are any parameters that the framework should not process. For those parameters the Struts framework should 
 not process add the parameter name (or a regular expression that can be used to identify multiple parameter names) 
-to the comma-delimited list that is the value for the `<param name="params.excludeParams">` node.
+to the comma-delimited list that is the value for the `<param name="params.additionalExcludeParams">` node.
 
 |Return to [Preparable Interface](preperable-interface)|or|back to [Getting started](index)|

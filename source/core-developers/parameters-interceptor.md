@@ -91,6 +91,11 @@ in place, and they apply only to the interceptor stack or action they are set on
 > of this page showed such a list. To replace the patterns on purpose use the `struts.override.excludedPatterns` 
 > constant or provide your own `ExcludedPatternsChecker`.
 
+> Before 7.6.0 there is no `additionalExcludeParams`. Use the `struts.additional.excludedPatterns` constant instead 
+> of `excludeParams`, for example `<constant name="struts.additional.excludedPatterns" value="submit"/>`. It keeps 
+> the patterns defined by the framework too, but it applies globally: to every interceptor stack of the application, 
+> and to the Cookie Interceptor as well.
+
 Below is an example of adding a parameter named submit to the parameters that should be excluded.
 
 **Setup Interceptor Stack To Exclude submit Parameter**
