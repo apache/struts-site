@@ -241,13 +241,16 @@ sense as if it is referring to the interceptor itself it would be just using Met
 <interceptors>
     <interceptor-stack name="parentStack">
         <interceptor-ref name="defaultStack">
-            <param name="params.excludeParams">token</param>
+            <param name="params.additionalExcludeParams">token</param>
         </interceptor-ref>
     </interceptor-stack>
 </interceptors>
 
 <default-interceptor-ref name="parentStack"/>
 ```
+
+The `additionalExcludeParams` parameter is available since Struts 7.6.0, see
+[Parameters Interceptor](parameters-interceptor#excluding-parameters) for earlier versions.
 
 ## Interceptor Parameter Overriding Inheritance
 
