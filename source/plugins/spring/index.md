@@ -20,15 +20,12 @@ and wiring of your application objects, using a technique called "Dependency Inj
 The Spring Plugin works by overriding the Struts [ObjectFactory](/core-developers/object-factory) to enhance 
 the creation of core framework objects. When an object is to be created, it uses the `class` attribute in 
 the Struts configuration to correspond to the `id` attribute in the Spring configuration. If not found, the class will 
-try to be created as usual, then be autowired by Spring. In the case of Actions, Spring 2's 
-[bean scope feature](http://www.springframework.org/docs/reference/beans.html#beans-factory-scopes) can be used to scope 
-an Action instance to the session, application, or a custom scope, providing advanced customization above 
-the default per-request scoping.
+try to be created as usual, then be autowired by Spring.
 
 > Remember:
-> **registering Actions with Spring is not required**. The Spring alternative is there if you need it, but the framework 
-> will automatically create Actions objects from the action mappings. But, if you want to use Spring to inject your Actions, 
-> the option is there.
+> **registering Actions with Spring is not required**, and for most applications it is not the recommended setup. 
+> The framework creates Action objects from the action mappings and Spring autowires their dependencies. Read 
+> [Initializing Actions from Spring](#initializing-actions-from-spring) before declaring an Action as a Spring bean.
 
 ## Features
 
@@ -135,15 +132,30 @@ will ask Spring to create the Action and wire up dependencies as specified by th
 We **strongly** recommend that you find declarative ways of letting Spring know what to provide for your actions. 
 This includes making your beans able to be autowired by either naming your dependent properties on your action the same 
 as the bean defined in Spring which should be provided (to allow for name-based autowiring), or using autowire-by-type 
-and only having one of the required type registered with Spring. It also can include using JDK5 annotations to declare 
-ransactional and security requirements rather than having to explicitly set up proxies in your Spring configuration. 
-If you can find ways to let Spring know what it needs to do for your action without needing any explicit configuration 
-in the Spring applicationContext.xml, then you won't have to maintain this configuration in both places.
+and only having one of the required type registered with Spring. If you can find ways to let Spring know what it needs 
+to do for your action without needing any explicit configuration in the Spring applicationContext.xml, then you won't 
+have to maintain this configuration in both places.
 
-However, sometimes you might want the bean to be completely managed by Spring. This is useful, for example, if you wish 
-to apply more complex AOP or Spring-enabled technologies, such as Acegi, to your beans. To do this, all you have to do 
-is configure the bean in your Spring `applicationContext.xml` and then _change_ the class attribute from your Action 
-in the `struts.xml` to use the bean name defined in Spring instead of the class name.
+Keep transactions, security checks and other AOP advice on the service beans that Spring injects into the action, not 
+on the action itself. An action is a short-lived, per-request object that belongs to the web layer; the services it 
+calls are the natural place for such requirements, and they stay reusable outside the web layer.
+
+### Declaring an Action as a Spring bean
+
+The framework can also take the whole action from Spring instead of creating it. This is supported, but use it only 
+when there is a real need that autowiring cannot cover, and avoid it otherwise:
+
+- The action is configured in two places, `struts.xml` and the Spring configuration, which have to be kept in step.
+- The bean must use the `prototype` scope. Actions hold the state of a single request, so the default `singleton` 
+  scope shares that state between requests.
+- Spring wraps a bean in a proxy when AOP advice applies to it (for example `@Transactional`, method security or 
+  an auto-proxy creator). The framework then receives the proxy rather than your action class. With 
+  `struts.disallowProxyObjectAccess` enabled, which is the default since Struts 7.0 and the 
+  [recommended setting](/security/#additional-options), the framework does not invoke proxied objects, and a request 
+  for a proxied action fails with an error. Keep the setting enabled and move the advice to a service bean instead.
+
+To declare an action as a Spring bean, configure the bean in your Spring `applicationContext.xml` and then _change_ 
+the class attribute of your Action in the `struts.xml` to use the bean name defined in Spring instead of the class name.
 
 Your `struts.xml` file would then have the Action class attributes changed.
 
@@ -182,7 +194,7 @@ A typical spring configuration for bar could look as following.
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE beans PUBLIC "-//SPRING//DTD BEAN//EN" "http://www.springframework.org/dtd/spring-beans.dtd">
 <beans default-autowire="autodetect">
-    <bean id="bar" class="com.my.BarClass" singleton="false"/>
+    <bean id="bar" class="com.my.BarClass" scope="prototype"/>
     ...
 </beans>
 ```

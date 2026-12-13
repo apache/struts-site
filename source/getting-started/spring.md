@@ -128,9 +128,16 @@ scope (e.g. request or session).
 
 ## Alternative - Have Spring Manage Creation Of ActionSupport Class
 
-Using the above methodology, the Struts framework will still manage the creation of the `ActionSupport` class. If you 
-prefer you can configure the application so that Spring will create the ActionSupport class also. To support this technique 
-you need to add a bean node to the Spring configuration file for the ActionSupport class.
+Using the above methodology, the Struts framework will still manage the creation of the `ActionSupport` class. This is 
+the recommended setup: the action stays a plain per-request object and Spring provides its dependencies.
+
+You can also configure the application so that Spring creates the ActionSupport class. Use this only when there is 
+a real need that autowiring cannot cover, and avoid it otherwise - the action is then configured in two places, and 
+transactions, security checks and other AOP advice belong on the service classes rather than on the action. See 
+[Declaring an Action as a Spring bean](../plugins/spring/#declaring-an-action-as-a-spring-bean) in the Spring Plugin 
+documentation for the details.
+
+To support this technique you need to add a bean node to the Spring configuration file for the ActionSupport class.
 
 **Spring Configuration For ActionSupport Class Managed By Spring**
 
@@ -171,6 +178,7 @@ This tells Struts to get a bean with that id value from Spring for the Action cl
 
 In this tutorial we reviewed how to use the Struts Spring plugin to integrate Spring and Struts. By using the Struts 
 Spring plugin you can have Spring manage the dependencies of your ActionSupport classes. Of course you can also take 
-advantage of the many other benefits (AOP, Spring JDBC) that the Spring framework provides.
+advantage of the many other benefits (AOP, Spring JDBC) that the Spring framework provides in the service classes 
+your actions depend on.
 
 |Return to [Themes](themes)|or|onward to [Annotations](annotations)|
