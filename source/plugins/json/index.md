@@ -853,15 +853,20 @@ The callback function will receive as a parameter the object returned from your 
 
 ## Proxied objects
 
-As annotations are not inherited in Java, some user might experience problems while trying to serialize objects that 
-are proxied. eg. when you have attached AOP interceptors to your action.
+An action is proxied when AOP advice is attached to it, for example when the action is declared as a Spring bean and 
+Spring wraps it in a proxy. This is not the recommended setup: keep AOP advice on the service beans injected into 
+the action, and use a proxied action only when there is a real need. See 
+[Declaring an Action as a Spring bean](../spring/#declaring-an-action-as-a-spring-bean) in the Spring Plugin 
+documentation.
 
-In this situation, the plugin will not detect the annotations on methods in your action.
+As annotations are not inherited in Java, the plugin does not find the `@SMDMethod` annotations on the methods of 
+a proxied action.
 
-To overcome this, set the `ignoreInterfaces` result parameter to false (true by default) to request that the plugin 
-inspects all interfaces and superclasses of the action for annotations on the action's methods.
+If the action has to be a proxy, set the `ignoreInterfaces` parameter of the `json` result and 
+the `ignoreSMDMethodInterfaces` parameter of the `json` interceptor to false (both are true by default) to request 
+that the plugin inspects all interfaces and superclasses of the action for `@SMDMethod` annotations.
 
-> This parameter should only be set to false if your action could be a proxy as there is a performance cost caused 
+> These parameters should only be set to false if your action could be a proxy as there is a performance cost caused 
 > by recursion through the interfaces.
 
 ```xml
