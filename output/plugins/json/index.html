@@ -1093,16 +1093,21 @@ The callback function will receive as a parameter the object returned from your 
 
 <h2 id="proxied-objects">Proxied objects</h2>
 
-<p>As annotations are not inherited in Java, some user might experience problems while trying to serialize objects that 
-are proxied. eg. when you have attached AOP interceptors to your action.</p>
+<p>An action is proxied when AOP advice is attached to it, for example when the action is declared as a Spring bean and 
+Spring wraps it in a proxy. This is not the recommended setup: keep AOP advice on the service beans injected into 
+the action, and use a proxied action only when there is a real need. See 
+<a href="../spring/#declaring-an-action-as-a-spring-bean">Declaring an Action as a Spring bean</a> in the Spring Plugin 
+documentation.</p>
 
-<p>In this situation, the plugin will not detect the annotations on methods in your action.</p>
+<p>As annotations are not inherited in Java, the plugin does not find the <code class="language-plaintext highlighter-rouge">@SMDMethod</code> annotations on the methods of 
+a proxied action.</p>
 
-<p>To overcome this, set the <code class="language-plaintext highlighter-rouge">ignoreInterfaces</code> result parameter to false (true by default) to request that the plugin 
-inspects all interfaces and superclasses of the action for annotations on the action’s methods.</p>
+<p>If the action has to be a proxy, set the <code class="language-plaintext highlighter-rouge">ignoreInterfaces</code> parameter of the <code class="language-plaintext highlighter-rouge">json</code> result and 
+the <code class="language-plaintext highlighter-rouge">ignoreSMDMethodInterfaces</code> parameter of the <code class="language-plaintext highlighter-rouge">json</code> interceptor to false (both are true by default) to request 
+that the plugin inspects all interfaces and superclasses of the action for <code class="language-plaintext highlighter-rouge">@SMDMethod</code> annotations.</p>
 
 <blockquote>
-  <p>This parameter should only be set to false if your action could be a proxy as there is a performance cost caused 
+  <p>These parameters should only be set to false if your action could be a proxy as there is a performance cost caused 
 by recursion through the interfaces.</p>
 </blockquote>
 
