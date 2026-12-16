@@ -81,6 +81,10 @@ The following URL's will invoke its methods:
 - `PUT: /movies/Thrillers`  => method=**update**, id=**Thrillers**
 - `DELETE: /movies/Thrillers`  => method=**destroy**, id=**Thrillers**
 
+Since Struts 7.6.0 a HEAD selects the same method as the matching GET, as HEAD is defined to be identical to GET
+apart from the response body ([WW-5901](https://issues.apache.org/jira/browse/WW-5901)). The response carries the
+same `ETag`, so a conditional HEAD can be answered with `304 Not Modified`.
+
 To simulate the HTTP methods PUT and DELETE, since they aren't supported by HTML, the HTTP parameter `_method` will be used.
 It changes only which method the mapper selects; the request is still a POST for the `httpMethod` interceptor, see
 [HTTP method restrictions in restDefaultStack](#http-method-restrictions-in-restdefaultstack).
@@ -353,7 +357,7 @@ For more configuration options see the [Convention Plugin Documentation](../conv
 |struts.rest.defaultExtension|The default extension to use when none is explicitly specified in the request|xhtml|Any extension|
 |struts.rest.validationFailureStatusCode|The HTTP status code to return on validation failure|400|Any HTTP status code as an integer|
 |struts.rest.namespace|Optional parameter to specify namespace for REST services|/|eg. /rest|
-|struts.rest.content.restrictToGET|Optional parameter, if set to true blocks returning content from any other methods than GET, if set to false, the content can be returned for any kind of method|true|eg. put struts.rest.content.restrictToGET = false in struts.properties|
+|struts.rest.content.restrictToGET|Optional parameter, if set to true blocks returning content from any other methods than GET and HEAD, if set to false, the content can be returned for any kind of method. HEAD since 7.6.0|true|eg. put struts.rest.content.restrictToGET = false in struts.properties|
 |struts.rest.content.maxLength|Maximum number of characters read from a request body, see [Request body size limit](#request-body-size-limit). Since 7.4.0 and 6.12.0|2097152|Any integer of 1 or more|
 |struts.rest.anySetter.requireAnnotations|Whether keys bound through a Jackson any-setter require `@StrutsParameter(allowDynamicKeys = true)`, see [Jackson any-setters](/core-developers/struts-parameter-annotation#jackson-any-setters). Since 7.4.0|false|true, false|
 
@@ -441,6 +445,10 @@ public class OrdersController implements ModelDriven<Order> {
 
 An XML `http-method` restriction on such an action must likewise include `post`. A request whose method is not
 allowed receives `405 Method Not Allowed` with an `Allow` header, or the `bad-request` result when one is mapped.
+
+`@HttpGet` allows GET alone, so a method it annotates answers a HEAD with `405` even though the mapper routes the
+HEAD to it. Add `@AllowedHttpMethod(HttpMethod.HEAD)` beside it, or `head` to an XML `http-method` restriction, to
+accept both.
 
 ## Resources
 
