@@ -163,10 +163,12 @@
   </li>
   <li><a href="#customizing-the-provider" id="markdown-toc-customizing-the-provider">Customizing the provider</a></li>
   <li><a href="#urls-that-do-not-use-the-provider" id="markdown-toc-urls-that-do-not-use-the-provider">URLs that do not use the provider</a></li>
+  <li><a href="#struts-6" id="markdown-toc-struts-6">Struts 6</a></li>
 </ul>
 
-<p>The framework puts the context path of the application in front of the URLs it generates. Since Struts 7.6.0 it takes
-the context path from one place, the <code class="language-plaintext highlighter-rouge">ContextPathProvider</code> bean.</p>
+<p>The framework puts the context path of the application in front of the URLs it generates. Since Struts 7.6.0, and
+since Struts 6.14.0 on the 6.x line, it takes the context path from one place, the <code class="language-plaintext highlighter-rouge">ContextPathProvider</code> bean. What is
+different on the 6.x line is listed <a href="#struts-6">at the end of this page</a>.</p>
 
 <h2 id="where-the-context-path-is-used">Where the context path is used</h2>
 
@@ -241,7 +243,7 @@ kept as long as the resulting context path matches the allowed pattern.</p>
 
 <p>The context path is provided by the <code class="language-plaintext highlighter-rouge">org.apache.struts2.url.ContextPathProvider</code> container bean, which has one method,
 <code class="language-plaintext highlighter-rouge">getContextPath(HttpServletRequest)</code>. It returns the context path to use for the request, an empty string for the root
-context. An application or a plugin can replace it by declaring its own bean:</p>
+context. On Struts 7 an application or a plugin can replace it by declaring its own bean:</p>
 
 <div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;bean</span> <span class="na">type=</span><span class="s">"org.apache.struts2.url.ContextPathProvider"</span> <span class="na">class=</span><span class="s">"com.example.MyContextPathProvider"</span> <span class="na">name=</span><span class="s">"myProvider"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.contextPathProvider"</span> <span class="na">value=</span><span class="s">"myProvider"</span><span class="nt">/&gt;</span>
@@ -256,6 +258,21 @@ method.</p>
 <p>A URL the framework builds from the URI of the current request repeats that URI and does not go through the
 provider. This happens with a relative URL when the <code class="language-plaintext highlighter-rouge">scheme</code> changes, and with the <code class="language-plaintext highlighter-rouge">url</code> tag when it has neither an
 <code class="language-plaintext highlighter-rouge">action</code> nor a <code class="language-plaintext highlighter-rouge">value</code> and is used outside an action.</p>
+
+<h2 id="struts-6">Struts 6</h2>
+
+<p>Struts 6.14.0 has the same bean and the same two settings, <code class="language-plaintext highlighter-rouge">struts.allowed.context.path</code> and
+<code class="language-plaintext highlighter-rouge">struts.fallback.context.path</code>, with these differences:</p>
+
+<ul>
+  <li>The provider cannot be replaced through configuration: there is no <code class="language-plaintext highlighter-rouge">struts.contextPathProvider</code> constant on the
+6.x line, and declaring a second <code class="language-plaintext highlighter-rouge">ContextPathProvider</code> bean fails at startup.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">webjar</code> tag and <code class="language-plaintext highlighter-rouge">StrutsWebJarUrlProvider</code> do not exist on the 6.x line, and there is one JasperReports plugin.</li>
+  <li>The <code class="language-plaintext highlighter-rouge">base</code> variable of the FreeMarker and Velocity decorators of the Sitemesh plugin also comes from the provider.</li>
+  <li>With the Portlet plugin, set <code class="language-plaintext highlighter-rouge">struts.fallback.context.path</code> when the context path of a request can fail the allowed
+pattern. A portlet request has no servlet context, so there is no deployed context path to fall back to and, without
+the setting, the URL cannot be generated.</li>
+</ul>
 
   </section>
 </article>
