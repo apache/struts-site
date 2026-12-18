@@ -85,6 +85,18 @@ else in `struts.xml`) will be executed.
 </s:form>
 ```
 
+### Allowed namespace name RegEx
+
+The mapper checks the namespace extracted from the request path against a RegEx, by default `[a-zA-Z0-9._/\-]*`. You can
+redefine this RegEx by defining a constant in `struts.xml` named `struts.allowed.namespace.names`.
+
+Since Struts 7.6.0, a request whose namespace doesn't match the RegEx gets no action mapping, so no action handles it.
+In earlier versions such a namespace was replaced with the one defined by the constant `struts.default.namespace.name`
+(`/` by default) and the request was mapped to that namespace. The constant is deprecated and no longer has an effect.
+
+When mappers are combined, for example with the [CompositeActionMapper](#compositeactionmapper), and one mapper gives
+no mapping for a request, the next mapper is tried.
+
 ### Allowed action name RegEx
 
 By default the mapper will check if extracted action name matches provided RegEx, i.e. `[a-zA-Z0-9._!/-]*`. You redefine 
