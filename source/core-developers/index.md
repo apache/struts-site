@@ -56,6 +56,7 @@ and [results](result-configuration). Each may be configured via XML or annotatio
   - [Formatting Dates and Numbers](formatting-dates-and-numbers)
 - [Type Conversion](type-conversion)
 - [Static Content](static-content)
+- [Context Path](context-path)
 - Portlets
   - [Tutorial] - export https://cwiki.apache.org/confluence/display/WW/Struts+2+Portlet+Tutorial
   - [Configuration/Documentation] - export https://cwiki.apache.org/confluence/display/WW/Portlet+Plugin
