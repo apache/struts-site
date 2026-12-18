@@ -159,6 +159,7 @@
   <li><a href="#defaultactionmapper" id="markdown-toc-defaultactionmapper">DefaultActionMapper</a>    <ul>
       <li><a href="#method-prefix" id="markdown-toc-method-prefix">Method prefix</a></li>
       <li><a href="#action-prefix" id="markdown-toc-action-prefix">Action prefix</a></li>
+      <li><a href="#allowed-namespace-name-regex" id="markdown-toc-allowed-namespace-name-regex">Allowed namespace name RegEx</a></li>
       <li><a href="#allowed-action-name-regex" id="markdown-toc-allowed-action-name-regex">Allowed action name RegEx</a></li>
       <li><a href="#allowed-method-name-regex" id="markdown-toc-allowed-method-name-regex">Allowed method name RegEx</a></li>
     </ul>
@@ -249,6 +250,18 @@ else in <code class="language-plaintext highlighter-rouge">struts.xml</code>) wi
     <span class="nt">&lt;s:submit</span> <span class="na">action=</span><span class="s">"anotherAction"</span> <span class="na">value=</span><span class="s">"Cancel"</span><span class="nt">/&gt;</span>
 <span class="nt">&lt;/s:form&gt;</span>
 </code></pre></div></div>
+
+<h3 id="allowed-namespace-name-regex">Allowed namespace name RegEx</h3>
+
+<p>The mapper checks the namespace extracted from the request path against a RegEx, by default <code class="language-plaintext highlighter-rouge">[a-zA-Z0-9._/\-]*</code>. You can
+redefine this RegEx by defining a constant in <code class="language-plaintext highlighter-rouge">struts.xml</code> named <code class="language-plaintext highlighter-rouge">struts.allowed.namespace.names</code>.</p>
+
+<p>Since Struts 7.6.0, a request whose namespace doesn’t match the RegEx gets no action mapping, so no action handles it.
+In earlier versions such a namespace was replaced with the one defined by the constant <code class="language-plaintext highlighter-rouge">struts.default.namespace.name</code>
+(<code class="language-plaintext highlighter-rouge">/</code> by default) and the request was mapped to that namespace. The constant is deprecated and no longer has an effect.</p>
+
+<p>When mappers are combined, for example with the <a href="#compositeactionmapper">CompositeActionMapper</a>, and one mapper gives
+no mapping for a request, the next mapper is tried.</p>
 
 <h3 id="allowed-action-name-regex">Allowed action name RegEx</h3>
 
