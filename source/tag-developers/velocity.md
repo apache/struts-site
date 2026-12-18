@@ -94,7 +94,7 @@ The Stuts2-Velocity integration layer provides several implicit variables.
 | req | Same as request |
 | session | The HttpSession |
 | application | The ServletContext |
-| base | The request's context path |
+| base | The context path of the application, see [Context Path](../core-developers/context-path) |
 
 ## Configuring Velocity
 
