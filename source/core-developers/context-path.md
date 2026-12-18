@@ -12,8 +12,9 @@ parent:
 * Will be replaced with the ToC, excluding a header
 {:toc}
 
-The framework puts the context path of the application in front of the URLs it generates. Since Struts 7.6.0 it takes
-the context path from one place, the `ContextPathProvider` bean.
+The framework puts the context path of the application in front of the URLs it generates. Since Struts 7.6.0, and
+since Struts 6.14.0 on the 6.x line, it takes the context path from one place, the `ContextPathProvider` bean. What is
+different on the 6.x line is listed [at the end of this page](#struts-6).
 
 ## Where the context path is used
 
@@ -87,7 +88,7 @@ kept as long as the resulting context path matches the allowed pattern.
 
 The context path is provided by the `org.apache.struts2.url.ContextPathProvider` container bean, which has one method,
 `getContextPath(HttpServletRequest)`. It returns the context path to use for the request, an empty string for the root
-context. An application or a plugin can replace it by declaring its own bean:
+context. On Struts 7 an application or a plugin can replace it by declaring its own bean:
 
 ```xml
 <bean type="org.apache.struts2.url.ContextPathProvider" class="com.example.MyContextPathProvider" name="myProvider"/>
@@ -103,3 +104,16 @@ method.
 A URL the framework builds from the URI of the current request repeats that URI and does not go through the
 provider. This happens with a relative URL when the `scheme` changes, and with the `url` tag when it has neither an
 `action` nor a `value` and is used outside an action.
+
+## Struts 6
+
+Struts 6.14.0 has the same bean and the same two settings, `struts.allowed.context.path` and
+`struts.fallback.context.path`, with these differences:
+
+- The provider cannot be replaced through configuration: there is no `struts.contextPathProvider` constant on the
+  6.x line, and declaring a second `ContextPathProvider` bean fails at startup.
+- The `webjar` tag and `StrutsWebJarUrlProvider` do not exist on the 6.x line, and there is one JasperReports plugin.
+- The `base` variable of the FreeMarker and Velocity decorators of the Sitemesh plugin also comes from the provider.
+- With the Portlet plugin, set `struts.fallback.context.path` when the context path of a request can fail the allowed
+  pattern. A portlet request has no servlet context, so there is no deployed context path to fall back to and, without
+  the setting, the URL cannot be generated.
