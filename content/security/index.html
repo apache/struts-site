@@ -636,8 +636,9 @@ from the request or any other state that changes.</p>
 <p>This guard applies only to names bound from a request, through the <a href="../core-developers/parameters-interceptor">Parameters Interceptor</a>,
 the <code class="language-plaintext highlighter-rouge">ActionMappingParametersInterceptor</code> and the <a href="../core-developers/cookie-interceptor">Cookie Interceptor</a>.
 Expressions in templates, results and validators are not affected by it. The <a href="#struts-ognl-guard">Struts OGNL Guard</a>
-covers every evaluated expression, parameter names included: <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code> and
-<code class="language-plaintext highlighter-rouge">struts.ognl.nodeGuard</code> still apply to them, and the parameter node guard is checked on top.</p>
+covers every evaluated expression, parameter names included: <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code>,
+<code class="language-plaintext highlighter-rouge">struts.ognl.guardLevel</code> and <code class="language-plaintext highlighter-rouge">struts.ognl.nodeGuard</code> still apply to them, and the parameter node guard is checked on
+top.</p>
 
 <h3 id="strict-method-invocation">Strict Method Invocation</h3>
 
@@ -964,7 +965,8 @@ overriding methods as not to reduce protections offered by the default implement
 </blockquote>
 
 <p>The Struts OGNL Guard allows applications to completely disable certain OGNL expression features/capabilities. This
-feature is disabled by default but can be enabled and configured with <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code>.</p>
+feature is disabled by default but can be enabled and configured with <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code>, or, since
+Struts 7.6.0, by selecting a <a href="#guard-levels">guard level</a>.</p>
 
 <p>It is recommended to disable any OGNL feature you are not leveraging in your application.</p>
 
@@ -1013,6 +1015,110 @@ Please be aware that this list WILL break certain Struts features.</p>
 OGNL itself right before the expression is evaluated. The second check also covers an expression that was not parsed
 by the framework’s own <code class="language-plaintext highlighter-rouge">OgnlUtil</code>.</p>
 
+<h4 id="guard-levels">Guard levels</h4>
+
+<blockquote>
+  <p>Note: since Struts 7.6.0.</p>
+</blockquote>
+
+<p>Choosing node types one by one takes knowledge of OGNL’s syntax tree. The <code class="language-plaintext highlighter-rouge">struts.ognl.guardLevel</code> constant selects
+a named set of node types instead:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Level</th>
+      <th>Refuses</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">compatible</code> (default)</td>
+      <td>nothing, expressions work as they did before Struts 7.6.0</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">hardened</code></td>
+      <td>constructor calls, array creation, assignments and static method calls</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.guardLevel"</span> <span class="na">value=</span><span class="s">"hardened"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>With <code class="language-plaintext highlighter-rouge">hardened</code>, these expressions are refused:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Expression</th>
+      <th>Why</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">new java.util.ArrayList()</code></td>
+      <td>constructor call</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">new int[10]</code></td>
+      <td>array creation</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">#total = 5</code>, <code class="language-plaintext highlighter-rouge">name = 'Jan'</code></td>
+      <td>assignment</td>
+    </tr>
+    <tr>
+      <td><code class="language-plaintext highlighter-rouge">@java.lang.Math@abs(-1)</code></td>
+      <td>static method call</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>An expression can still read properties, call methods, use list and map literals and operators, and refer to
+variables such as <code class="language-plaintext highlighter-rouge">#session</code>. An expression that contains a refused node is not evaluated, not even in part.</p>
+
+<p>It is recommended to select <code class="language-plaintext highlighter-rouge">hardened</code> in every application whose expressions do not create objects, assign values or
+call static methods. Struts 8.0.0 is planned to make it the default, see
+<a href="https://issues.apache.org/jira/browse/WW-5972">WW-5972</a>.</p>
+
+<p>A level and <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code> add up: an expression is refused when either of them refuses one of its
+nodes. The list cannot take a node type out of a level. An application that needs only part of <code class="language-plaintext highlighter-rouge">hardened</code> stays on
+<code class="language-plaintext highlighter-rouge">compatible</code> and lists the node types it wants refused. A name that is not a level stops the application at startup,
+so a typing mistake cannot switch the protection off. The node types of a level stay the same within a major version.</p>
+
+<p>Two forms are not node types of their own and are covered by other settings, which are on by default:</p>
+
+<ul>
+  <li>a map literal that names its class, such as <code class="language-plaintext highlighter-rouge">#@java.util.TreeMap@{}</code>, is refused by
+<code class="language-plaintext highlighter-rouge">struts.ognl.disallowCustomOgnlMap</code>,</li>
+  <li>a static method called through an object, such as <code class="language-plaintext highlighter-rouge">user.valueOf(1)</code>, is refused by the
+<a href="#ognl-member-access">OGNL Member Access</a> check.</li>
+</ul>
+
+<h5 id="finding-out-whether-an-application-can-use-a-level">Finding out whether an application can use a level</h5>
+
+<p>Set <code class="language-plaintext highlighter-rouge">struts.ognl.guardLevel.report</code> to <code class="language-plaintext highlighter-rouge">true</code> next to the level:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.guardLevel"</span> <span class="na">value=</span><span class="s">"hardened"</span><span class="nt">/&gt;</span>
+<span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.guardLevel.report"</span> <span class="na">value=</span><span class="s">"true"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>An expression that the level would refuse is then still evaluated, and a line is written to the log at <code class="language-plaintext highlighter-rouge">WARN</code> level
+by the <code class="language-plaintext highlighter-rouge">org.apache.struts2.ognl.ContextNodeGuard</code> logger:</p>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Expression [#made = new java.util.ArrayList()] of 33 characters uses node types [ognl.ASTAssign, ognl.ASTCtor], which guard level [hardened] refuses
+</code></pre></div></div>
+
+<p>The line gives the refused node types and the expression, shortened to 200 characters when it is longer. It is
+written once for each parsed expression, not on every evaluation. Run the application, including the pages and
+results that are used rarely, change the expressions the log names, and remove the report setting when the log stays
+clean.</p>
+
+<p>While the report is on, the level refuses nothing, so do not leave it on in production longer than the check takes.
+The report covers the level only: an expression that <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code> or a custom guard refuses is
+still refused and is not written to the log.</p>
+
 <h4 id="extensibility-1">Extensibility</h4>
 
 <blockquote>
@@ -1048,7 +1154,7 @@ overridden:</p>
 <span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.ognl.nodeGuard"</span> <span class="na">value=</span><span class="s">"noArrayCreation"</span><span class="nt">/&gt;</span>
 </code></pre></div></div>
 
-<p>The two settings add up:</p>
+<p>The three settings add up:</p>
 
 <table>
   <thead>
@@ -1065,6 +1171,11 @@ overridden:</p>
       <td>empty, no node type is refused</td>
     </tr>
     <tr>
+      <td><code class="language-plaintext highlighter-rouge">struts.ognl.guardLevel</code></td>
+      <td>Refuses every node of a type the selected level names</td>
+      <td><code class="language-plaintext highlighter-rouge">compatible</code>, no node type is refused</td>
+    </tr>
+    <tr>
       <td><code class="language-plaintext highlighter-rouge">struts.ognl.nodeGuard</code></td>
       <td>Selects the <code class="language-plaintext highlighter-rouge">OgnlNodeGuard</code> asked about every other node</td>
       <td><code class="language-plaintext highlighter-rouge">StrutsNodeGuard</code>, which allows them</td>
@@ -1072,15 +1183,15 @@ overridden:</p>
   </tbody>
 </table>
 
-<p>A custom guard is applied on top of <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code>, it does not replace the list, and it cannot allow
-a node type the list excludes.</p>
+<p>A custom guard is applied on top of <code class="language-plaintext highlighter-rouge">struts.ognl.excludedNodeTypes</code> and <code class="language-plaintext highlighter-rouge">struts.ognl.guardLevel</code>, it does not replace
+them, and it cannot allow a node type they refuse.</p>
 
 <p>A guard is a singleton and is called from many threads. OGNL asks it once per parsed expression and remembers the
 answer, so a guard must give the same answer for the same node every time: decide from the node, its children and its
 parents only, never from the request, the user or any other state that changes.</p>
 
 <p><code class="language-plaintext highlighter-rouge">OgnlNodeGuard</code> is the only type an application implements. <code class="language-plaintext highlighter-rouge">StrutsNodeGuard</code> is the default implementation, and
-<code class="language-plaintext highlighter-rouge">ContextNodeGuard</code> is the internal class that combines the list with the selected guard.</p>
+<code class="language-plaintext highlighter-rouge">ContextNodeGuard</code> is the internal class that combines the list and the level with the selected guard.</p>
 
 <h5 id="before-struts-760">Before Struts 7.6.0</h5>
 
