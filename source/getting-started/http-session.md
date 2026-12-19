@@ -112,7 +112,10 @@ the parameter name contains "session" we are telling the Struts framework to ign
 a malicious user from trying to hack the HTTP session object.
 
 Instead of having each action that implements SessionAware also implement the ParameterNameAware interface you can tell 
-the params interceptor to exclude specific request attributes for all actions in a package. In struts.xml configure 
+the params interceptor to exclude specific request attributes for all actions in a package. The framework already 
+excludes parameter names that start with `session.`, `request.` and similar 
+(see [Accepted / Excluded Patterns](../security/#accepted--excluded-patterns)). To exclude more names, add them with 
+the `additionalExcludeParams` param of the params interceptor (since 7.6.0). In struts.xml configure 
 the `struts-default` set of interceptors as follows:
 
 **struts.xml configure params interceptor**
@@ -124,7 +127,7 @@ the `struts-default` set of interceptors as follows:
             <interceptor-ref name="defaultStack">
                 <param name="exception.logEnabled">true</param>
                 <param name="exception.logLevel">ERROR</param>
-                <param name="params.excludeParams">dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*</param>
+                <param name="params.additionalExcludeParams">.*session.*,.*request.*</param>
             </interceptor-ref>
         </interceptor-stack>
     </interceptors>
@@ -135,7 +138,11 @@ the `struts-default` set of interceptors as follows:
 ```
 
 The above code will ensure that every action in the "basicstruts2" package that implements the SessionAware interface 
-will exclude from processing parameters that starts with the strings provided in the `params.excludeParams` node.
+will exclude from processing parameters whose name contains "session" or "request", like the method above 
+(the patterns ignore case), 
+on top of the names the framework already excludes. Do not use the older `excludeParams` param for this: it is 
+deprecated since 7.6.0 and **replaces** the excluded patterns of the framework instead of adding to them. Before 7.6.0 
+use the `struts.additional.excludedPatterns` constant, see [Exclude Parameters](exclude-parameters).
 
 The example project includes both methods for mitigating the SessionAware security vulnerability.
 
@@ -147,7 +154,7 @@ The example project includes both methods for mitigating the SessionAware securi
 When your Action class needs to access the HTTP session object implement the SessionAware interface and override 
 the `setSession` method. Be sure to also implement the `ParameterNameAware` interface and override 
 the `acceptableParameterName` method to mitigate a potential security vulnerability. If you have multiple actions 
-that implement `SessionAware` then consider modifying the params interceptor's `excludeParams` value as part of your 
-Struts package setup.
+that implement `SessionAware` then consider adding to the params interceptor's `additionalExcludeParams` value 
+as part of your Struts package setup.
 
 |Return to [Unit Testing](unit-testing)|or|onward to [Preparable Interface](preperable-interface)|

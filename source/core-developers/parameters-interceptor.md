@@ -69,7 +69,10 @@ For more information on ways to restrict the parameter names allowed, see the `P
 - `ordered` - set to true if you want the top-down property setter behaviour
 - `acceptParamNames` - a comma delimited list of regular expressions to describe a allowlist of accepted parameter names. 
   Don't change the default unless you know what you are doing in terms of security implications
-- `excludeParams` - a comma delimited list of regular expressions to describe a denylist of not allowed parameter names
+- `additionalExcludeParams` - a comma delimited list of regular expressions to describe not allowed parameter names, 
+  added to the excluded patterns defined by the framework (since 7.6.0)
+- `excludeParams` - deprecated since 7.6.0, use `additionalExcludeParams`. A comma delimited list of regular expressions 
+  to describe a denylist of not allowed parameter names, it **replaces** the excluded patterns defined by the framework
 - `acceptedValuePatterns` - a comma delimited list of regular expressions to describe a allowlist of accepted parameter values 
 - `excludedValuePatterns` - a comma delimited list of regular expressions to describe a denylist of not allowed parameter values
 - `paramNameMaxLength` - the maximum length of parameter names; parameters with longer names will be ignored; 
@@ -77,17 +80,23 @@ For more information on ways to restrict the parameter names allowed, see the `P
 
 ## Excluding parameters
 
-This interceptor can be forced to ignore parameters, by setting its `excludeParams` attribute. This attribute accepts 
-a comma separated list of regular expressions. When any of these expressions match the name of a parameter, such parameter 
-will be ignored by the interceptor. Interceptor stacks defined by Struts already exclude some parameters:
+This interceptor can be forced to ignore parameters, by setting its `additionalExcludeParams` attribute (since 7.6.0). 
+This attribute accepts a comma separated list of regular expressions. When any of these expressions match the name 
+of a parameter, such parameter will be ignored by the interceptor. The expressions are added to the excluded patterns 
+the framework already defines (see [Accepted / Excluded Patterns](../../security/#accepted--excluded-patterns)), which stay 
+in place, and they apply only to the interceptor stack or action they are set on.
 
-**Default List of Parameters Excluded**
+> The older `excludeParams` attribute is deprecated since 7.6.0. It **replaces** the excluded patterns defined by 
+> the framework, so a list that does not repeat every one of them stops excluding what is left out. Older versions 
+> of this page showed such a list. To replace the patterns on purpose use the `struts.override.excludedPatterns` 
+> constant or provide your own `ExcludedPatternsChecker`.
 
-```
-dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*
-```
+> Before 7.6.0 there is no `additionalExcludeParams`. Use the `struts.additional.excludedPatterns` constant instead 
+> of `excludeParams`, for example `<constant name="struts.additional.excludedPatterns" value="submit"/>`. It keeps 
+> the patterns defined by the framework too, but it applies globally: to every interceptor stack of the application, 
+> and to the Cookie Interceptor as well.
 
-Below is an example of adding a parameter named submit to the list of parameters that should be excluded.
+Below is an example of adding a parameter named submit to the parameters that should be excluded.
 
 **Setup Interceptor Stack To Exclude submit Parameter**
 
@@ -97,7 +106,7 @@ Below is an example of adding a parameter named submit to the list of parameters
     <interceptor-ref name="defaultStack">
        <param name="exception.logEnabled">true</param>
        <param name="exception.logLevel">ERROR</param>
-       <param name="params.excludeParams">dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*,submit</param>
+       <param name="params.additionalExcludeParams">submit</param>
     </interceptor-ref>
   </interceptor-stack>
 </interceptors>
@@ -144,7 +153,7 @@ method.
 > only narrow what the interceptor accepts. A parameter rejected by the interceptor's own checks (accepted/excluded 
 > patterns, name length) is never set, even if the action accepts it.
 
-> To relax the rules for a single action, set the interceptor parameters (`acceptParamNames`, `excludeParams`, 
+> To change the rules for a single action, set the interceptor parameters (`acceptParamNames`, `additionalExcludeParams`, 
 > `acceptedValuePatterns`, `excludedValuePatterns`) in that action's configuration instead:
 
 ```xml
