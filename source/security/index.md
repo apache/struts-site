@@ -425,8 +425,9 @@ from the request or any other state that changes.
 This guard applies only to names bound from a request, through the [Parameters Interceptor](../core-developers/parameters-interceptor),
 the `ActionMappingParametersInterceptor` and the [Cookie Interceptor](../core-developers/cookie-interceptor).
 Expressions in templates, results and validators are not affected by it. The [Struts OGNL Guard](#struts-ognl-guard)
-covers every evaluated expression, parameter names included: `struts.ognl.excludedNodeTypes` and
-`struts.ognl.nodeGuard` still apply to them, and the parameter node guard is checked on top.
+covers every evaluated expression, parameter names included: `struts.ognl.excludedNodeTypes`,
+`struts.ognl.guardLevel` and `struts.ognl.nodeGuard` still apply to them, and the parameter node guard is checked on
+top.
 
 ### Strict Method Invocation
 
@@ -695,7 +696,8 @@ overriding methods as not to reduce protections offered by the default implement
 > Note: since Struts 6.4.
 
 The Struts OGNL Guard allows applications to completely disable certain OGNL expression features/capabilities. This
-feature is disabled by default but can be enabled and configured with `struts.ognl.excludedNodeTypes`.
+feature is disabled by default but can be enabled and configured with `struts.ognl.excludedNodeTypes`, or, since
+Struts 7.6.0, by selecting a [guard level](#guard-levels).
 
 It is recommended to disable any OGNL feature you are not leveraging in your application.
 
@@ -745,6 +747,75 @@ Since Struts 7.6.0 the excluded node types are checked twice: when an expression
 OGNL itself right before the expression is evaluated. The second check also covers an expression that was not parsed
 by the framework's own `OgnlUtil`.
 
+#### Guard levels
+
+> Note: since Struts 7.6.0.
+
+Choosing node types one by one takes knowledge of OGNL's syntax tree. The `struts.ognl.guardLevel` constant selects
+a named set of node types instead:
+
+| Level                  | Refuses                                                                              |
+|------------------------|--------------------------------------------------------------------------------------|
+| `compatible` (default) | nothing, expressions work as they did before Struts 7.6.0                            |
+| `hardened`             | constructor calls, array creation, assignments and static method calls               |
+
+```xml
+<constant name="struts.ognl.guardLevel" value="hardened"/>
+```
+
+With `hardened`, these expressions are refused:
+
+| Expression                    | Why                 |
+|-------------------------------|---------------------|
+| `new java.util.ArrayList()`   | constructor call    |
+| `new int[10]`                 | array creation      |
+| `#total = 5`, `name = 'Jan'`  | assignment          |
+| `@java.lang.Math@abs(-1)`     | static method call  |
+
+An expression can still read properties, call methods, use list and map literals and operators, and refer to
+variables such as `#session`. An expression that contains a refused node is not evaluated, not even in part.
+
+It is recommended to select `hardened` in every application whose expressions do not create objects, assign values or
+call static methods. Struts 8.0.0 is planned to make it the default, see
+[WW-5972](https://issues.apache.org/jira/browse/WW-5972).
+
+A level and `struts.ognl.excludedNodeTypes` add up: an expression is refused when either of them refuses one of its
+nodes. The list cannot take a node type out of a level. An application that needs only part of `hardened` stays on
+`compatible` and lists the node types it wants refused. A name that is not a level stops the application at startup,
+so a typing mistake cannot switch the protection off. The node types of a level stay the same within a major version.
+
+Two forms are not node types of their own and are covered by other settings, which are on by default:
+
+- a map literal that names its class, such as `#@java.util.TreeMap@{}`, is refused by
+  `struts.ognl.disallowCustomOgnlMap`,
+- a static method called through an object, such as `user.valueOf(1)`, is refused by the
+  [OGNL Member Access](#ognl-member-access) check.
+
+##### Finding out whether an application can use a level
+
+Set `struts.ognl.guardLevel.report` to `true` next to the level:
+
+```xml
+<constant name="struts.ognl.guardLevel" value="hardened"/>
+<constant name="struts.ognl.guardLevel.report" value="true"/>
+```
+
+An expression that the level would refuse is then still evaluated, and a line is written to the log at `WARN` level
+by the `org.apache.struts2.ognl.ContextNodeGuard` logger:
+
+```
+Expression [#made = new java.util.ArrayList()] of 33 characters uses node types [ognl.ASTAssign, ognl.ASTCtor], which guard level [hardened] refuses
+```
+
+The line gives the refused node types and the expression, shortened to 200 characters when it is longer. It is
+written once for each parsed expression, not on every evaluation. Run the application, including the pages and
+results that are used rarely, change the expressions the log names, and remove the report setting when the log stays
+clean.
+
+While the report is on, the level refuses nothing, so do not leave it on in production longer than the check takes.
+The report covers the level only: an expression that `struts.ognl.excludedNodeTypes` or a custom guard refuses is
+still refused and is not written to the log.
+
 #### Extensibility
 
 > Note: since Struts 7.6.0.
@@ -781,22 +852,23 @@ or declare a bean and refer to it by name:
 <constant name="struts.ognl.nodeGuard" value="noArrayCreation"/>
 ```
 
-The two settings add up:
+The three settings add up:
 
 | Setting                         | What it does                                              | Default                                |
 |---------------------------------|-----------------------------------------------------------|----------------------------------------|
 | `struts.ognl.excludedNodeTypes` | Refuses every node of a listed type                       | empty, no node type is refused         |
+| `struts.ognl.guardLevel`        | Refuses every node of a type the selected level names     | `compatible`, no node type is refused  |
 | `struts.ognl.nodeGuard`         | Selects the `OgnlNodeGuard` asked about every other node  | `StrutsNodeGuard`, which allows them   |
 
-A custom guard is applied on top of `struts.ognl.excludedNodeTypes`, it does not replace the list, and it cannot allow
-a node type the list excludes.
+A custom guard is applied on top of `struts.ognl.excludedNodeTypes` and `struts.ognl.guardLevel`, it does not replace
+them, and it cannot allow a node type they refuse.
 
 A guard is a singleton and is called from many threads. OGNL asks it once per parsed expression and remembers the
 answer, so a guard must give the same answer for the same node every time: decide from the node, its children and its
 parents only, never from the request, the user or any other state that changes.
 
 `OgnlNodeGuard` is the only type an application implements. `StrutsNodeGuard` is the default implementation, and
-`ContextNodeGuard` is the internal class that combines the list with the selected guard.
+`ContextNodeGuard` is the internal class that combines the list and the level with the selected guard.
 
 ##### Before Struts 7.6.0
 
