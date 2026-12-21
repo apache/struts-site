@@ -270,6 +270,22 @@ this RegEx by defining a constant in <code class="language-plaintext highlighter
 the RegEx a default action name will be returned which is defined as <code class="language-plaintext highlighter-rouge">index</code>. You can also redefine this by specifying 
 constant <code class="language-plaintext highlighter-rouge">struts.default.action.name</code> in <code class="language-plaintext highlighter-rouge">struts.xml</code>.</p>
 
+<p>The default action name is looked up in the namespace of the request, so <code class="language-plaintext highlighter-rouge">/admin/a~b.action</code> is handled by the <code class="language-plaintext highlighter-rouge">index</code>
+action of the <code class="language-plaintext highlighter-rouge">/admin</code> namespace. If you prefer such a request not to be handled by any action, set the constant to
+a name no action uses:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;struts&gt;</span>
+  <span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.default.action.name"</span> <span class="na">value=</span><span class="s">"no-such-action"</span><span class="nt">/&gt;</span>
+  ...
+<span class="nt">&lt;/struts&gt;</span>
+</code></pre></div></div>
+
+<p>The request is then treated like any other request for an unknown action. A package that answers unknown action
+names itself, for example with a <a href="wildcard-mappings">wildcard mapping</a> or a
+<a href="action-configuration#action-default">default action</a>, still handles it. So does the 
+<a href="../plugins/convention/#unknown-action-names">Convention Plugin</a>: with the plugin, a namespace that has an <code class="language-plaintext highlighter-rouge">index</code> 
+action still handles the request with that action.</p>
+
 <h3 id="allowed-method-name-regex">Allowed method name RegEx</h3>
 
 <p>The same logic as above is used for extracted methods, the default RegEx (<code class="language-plaintext highlighter-rouge">[a-zA-Z_]*[0-9]*</code>) is used to check if method 

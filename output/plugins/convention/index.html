@@ -160,6 +160,7 @@
   <li><a href="#converting-a-codebehind-based-application-to-convention" id="markdown-toc-converting-a-codebehind-based-application-to-convention">Converting a Codebehind based application to Convention</a></li>
   <li><a href="#hello-world" id="markdown-toc-hello-world">Hello world</a></li>
   <li><a href="#code-behind-hello-world" id="markdown-toc-code-behind-hello-world">Code behind hello world</a></li>
+  <li><a href="#unknown-action-names" id="markdown-toc-unknown-action-names">Unknown action names</a></li>
   <li><a href="#results-and-result-codes" id="markdown-toc-results-and-result-codes">Results and result codes</a></li>
   <li><a href="#multiple-names" id="markdown-toc-multiple-names">Multiple names</a></li>
   <li><a href="#xwork-packages" id="markdown-toc-xwork-packages">XWork packages</a></li>
@@ -352,6 +353,23 @@ in our browser, we should get this result:</p>
 
 <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>The message is Hello World!
 </code></pre></div></div>
+
+<h2 id="unknown-action-names">Unknown action names</h2>
+
+<p>When a request names an action that doesn’t exist, the plugin looks for something else to answer it, in this order:</p>
+
+<ol>
+  <li>a result page named after the action, as in the <a href="#hello-world">Hello world</a> example;</li>
+  <li>for a URL such as <code class="language-plaintext highlighter-rouge">/products</code>, an <code class="language-plaintext highlighter-rouge">index</code> action or page in the namespace <code class="language-plaintext highlighter-rouge">/products</code>: by default the plugin 
+redirects to <code class="language-plaintext highlighter-rouge">/products/</code> (see <code class="language-plaintext highlighter-rouge">struts.convention.redirect.to.slash</code> in the 
+<a href="#configuration-reference">Configuration reference</a>);</li>
+  <li>the <code class="language-plaintext highlighter-rouge">index</code> action of the namespace of the request, so <code class="language-plaintext highlighter-rouge">/products/no-such-action</code> runs the <code class="language-plaintext highlighter-rouge">index</code> action of 
+the <code class="language-plaintext highlighter-rouge">/products</code> namespace.</li>
+</ol>
+
+<p>Because of the last step, the <code class="language-plaintext highlighter-rouge">index</code> action of a namespace answers every unknown action name in that namespace. Keep 
+this in mind when access is restricted by URL pattern, see 
+<a href="../../security/#dont-mix-different-access-levels-in-the-same-namespace">Don’t mix different access levels in the same namespace</a>.</p>
 
 <h2 id="results-and-result-codes">Results and result codes</h2>
 
