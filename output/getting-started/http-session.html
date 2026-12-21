@@ -261,7 +261,10 @@ the parameter name contains “session” we are telling the Struts framework to
 a malicious user from trying to hack the HTTP session object.</p>
 
 <p>Instead of having each action that implements SessionAware also implement the ParameterNameAware interface you can tell 
-the params interceptor to exclude specific request attributes for all actions in a package. In struts.xml configure 
+the params interceptor to exclude specific request attributes for all actions in a package. The framework already 
+excludes parameter names that start with <code class="language-plaintext highlighter-rouge">session.</code>, <code class="language-plaintext highlighter-rouge">request.</code> and similar 
+(see <a href="../security/#accepted--excluded-patterns">Accepted / Excluded Patterns</a>). To exclude more names, add them with 
+the <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code> param of the params interceptor (since 7.6.0). In struts.xml configure 
 the <code class="language-plaintext highlighter-rouge">struts-default</code> set of interceptors as follows:</p>
 
 <p><strong>struts.xml configure params interceptor</strong></p>
@@ -272,7 +275,7 @@ the <code class="language-plaintext highlighter-rouge">struts-default</code> set
             <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"defaultStack"</span><span class="nt">&gt;</span>
                 <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logEnabled"</span><span class="nt">&gt;</span>true<span class="nt">&lt;/param&gt;</span>
                 <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logLevel"</span><span class="nt">&gt;</span>ERROR<span class="nt">&lt;/param&gt;</span>
-                <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.excludeParams"</span><span class="nt">&gt;</span>dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*<span class="nt">&lt;/param&gt;</span>
+                <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.additionalExcludeParams"</span><span class="nt">&gt;</span>.*session.*,.*request.*<span class="nt">&lt;/param&gt;</span>
             <span class="nt">&lt;/interceptor-ref&gt;</span>
         <span class="nt">&lt;/interceptor-stack&gt;</span>
     <span class="nt">&lt;/interceptors&gt;</span>
@@ -283,7 +286,11 @@ the <code class="language-plaintext highlighter-rouge">struts-default</code> set
 </code></pre></div></div>
 
 <p>The above code will ensure that every action in the “basicstruts2” package that implements the SessionAware interface 
-will exclude from processing parameters that starts with the strings provided in the <code class="language-plaintext highlighter-rouge">params.excludeParams</code> node.</p>
+will exclude from processing parameters whose name contains “session” or “request”, like the method above 
+(the patterns ignore case), 
+on top of the names the framework already excludes. Do not use the older <code class="language-plaintext highlighter-rouge">excludeParams</code> param for this: it is 
+deprecated since 7.6.0 and <strong>replaces</strong> the excluded patterns of the framework instead of adding to them. Before 7.6.0 
+use the <code class="language-plaintext highlighter-rouge">struts.additional.excludedPatterns</code> constant, see <a href="exclude-parameters">Exclude Parameters</a>.</p>
 
 <p>The example project includes both methods for mitigating the SessionAware security vulnerability.</p>
 
@@ -297,8 +304,8 @@ false if the parameter name contains “request”.</p>
 <p>When your Action class needs to access the HTTP session object implement the SessionAware interface and override 
 the <code class="language-plaintext highlighter-rouge">setSession</code> method. Be sure to also implement the <code class="language-plaintext highlighter-rouge">ParameterNameAware</code> interface and override 
 the <code class="language-plaintext highlighter-rouge">acceptableParameterName</code> method to mitigate a potential security vulnerability. If you have multiple actions 
-that implement <code class="language-plaintext highlighter-rouge">SessionAware</code> then consider modifying the params interceptor’s <code class="language-plaintext highlighter-rouge">excludeParams</code> value as part of your 
-Struts package setup.</p>
+that implement <code class="language-plaintext highlighter-rouge">SessionAware</code> then consider adding to the params interceptor’s <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code> value 
+as part of your Struts package setup.</p>
 
 <table>
   <tbody>
