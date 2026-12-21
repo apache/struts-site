@@ -46,6 +46,14 @@ In earlier releases the two paths could differ and such a restriction could be b
 if your application relies on this kind of access control. Authorization enforced inside Struts, for example with 
 an [interceptor](../core-developers/interceptors) on the action, applies to the action that actually runs.
 
+Write such a restriction for the whole namespace, as in the snippet above, and not for the URL of a single action.
+One action answers more than one URL: every extension listed in `struts.action.extension` maps to it (by default 
+both `/secure/index.action` and `/secure/index`), and the action named by `struts.default.action.name` (`index` by 
+default) also handles a request whose action name doesn't match `struts.allowed.action.names`, see 
+[Allowed action name RegEx](../core-developers/action-mapper#allowed-action-name-regex). With the 
+[Convention Plugin](../plugins/convention/#unknown-action-names) the `index` action of a namespace handles every 
+unknown action name in that namespace.
+
 ### Restrict the HTTP methods an action accepts
 
 An action that changes state should not be reachable with `GET`. You can restrict the HTTP methods an action accepts 

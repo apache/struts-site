@@ -186,6 +186,21 @@ in our browser, we should get this result:
 The message is Hello World!
 ```
 
+## Unknown action names
+
+When a request names an action that doesn't exist, the plugin looks for something else to answer it, in this order:
+
+1. a result page named after the action, as in the [Hello world](#hello-world) example;
+2. for a URL such as `/products`, an `index` action or page in the namespace `/products`: by default the plugin 
+   redirects to `/products/` (see `struts.convention.redirect.to.slash` in the 
+   [Configuration reference](#configuration-reference));
+3. the `index` action of the namespace of the request, so `/products/no-such-action` runs the `index` action of 
+   the `/products` namespace.
+
+Because of the last step, the `index` action of a namespace answers every unknown action name in that namespace. Keep 
+this in mind when access is restricted by URL pattern, see 
+[Don't mix different access levels in the same namespace](../../security/#dont-mix-different-access-levels-in-the-same-namespace).
+
 ## Results and result codes
 
 The Convention Plugin will pre-configure all of your action classes when Struts is started. By default, this 

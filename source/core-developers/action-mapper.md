@@ -104,6 +104,23 @@ this RegEx by defining a constant in `struts.xml` named `struts.allowed.action.n
 the RegEx a default action name will be returned which is defined as `index`. You can also redefine this by specifying 
 constant `struts.default.action.name` in `struts.xml`.
 
+The default action name is looked up in the namespace of the request, so `/admin/a~b.action` is handled by the `index`
+action of the `/admin` namespace. If you prefer such a request not to be handled by any action, set the constant to
+a name no action uses:
+
+```xml
+<struts>
+  <constant name="struts.default.action.name" value="no-such-action"/>
+  ...
+</struts>
+```
+
+The request is then treated like any other request for an unknown action. A package that answers unknown action
+names itself, for example with a [wildcard mapping](wildcard-mappings) or a
+[default action](action-configuration#action-default), still handles it. So does the 
+[Convention Plugin](../plugins/convention/#unknown-action-names): with the plugin, a namespace that has an `index` 
+action still handles the request with that action.
+
 ### Allowed method name RegEx
 
 The same logic as above is used for extracted methods, the default RegEx (`[a-zA-Z_]*[0-9]*`) is used to check if method 

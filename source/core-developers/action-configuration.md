@@ -94,12 +94,13 @@ your own RegEx and override the default using constant named `struts.allowed.act
 
 ```xml
 <struts>
-  <constant name="struts.allowed.action.names" value="[a-z{}]"*/>
+  <constant name="struts.allowed.action.names" value="[a-z{}]*"/>
   ...
 </struts>
 ```
 
-**NOTE**: Please be aware that action names not matching the RegEx will rise an exception.
+**NOTE**: An action name that doesn't match the RegEx is replaced with the default action name, `index` unless
+redefined, see [Allowed action name RegEx](action-mapper#allowed-action-name-regex).
 
 ## Action Methods
 
