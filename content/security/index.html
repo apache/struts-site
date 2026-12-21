@@ -223,6 +223,14 @@ In earlier releases the two paths could differ and such a restriction could be b
 if your application relies on this kind of access control. Authorization enforced inside Struts, for example with 
 an <a href="../core-developers/interceptors">interceptor</a> on the action, applies to the action that actually runs.</p>
 
+<p>Write such a restriction for the whole namespace, as in the snippet above, and not for the URL of a single action.
+One action answers more than one URL: every extension listed in <code class="language-plaintext highlighter-rouge">struts.action.extension</code> maps to it (by default 
+both <code class="language-plaintext highlighter-rouge">/secure/index.action</code> and <code class="language-plaintext highlighter-rouge">/secure/index</code>), and the action named by <code class="language-plaintext highlighter-rouge">struts.default.action.name</code> (<code class="language-plaintext highlighter-rouge">index</code> by 
+default) also handles a request whose action name doesn’t match <code class="language-plaintext highlighter-rouge">struts.allowed.action.names</code>, see 
+<a href="../core-developers/action-mapper#allowed-action-name-regex">Allowed action name RegEx</a>. With the 
+<a href="../plugins/convention/#unknown-action-names">Convention Plugin</a> the <code class="language-plaintext highlighter-rouge">index</code> action of a namespace handles every 
+unknown action name in that namespace.</p>
+
 <h3 id="restrict-the-http-methods-an-action-accepts">Restrict the HTTP methods an action accepts</h3>
 
 <p>An action that changes state should not be reachable with <code class="language-plaintext highlighter-rouge">GET</code>. You can restrict the HTTP methods an action accepts 
