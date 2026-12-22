@@ -446,9 +446,10 @@ public class OrdersController implements ModelDriven<Order> {
 An XML `http-method` restriction on such an action must likewise include `post`. A request whose method is not
 allowed receives `405 Method Not Allowed` with an `Allow` header, or the `bad-request` result when one is mapped.
 
-`@HttpGet` allows GET alone, so a method it annotates answers a HEAD with `405` even though the mapper routes the
-HEAD to it. Add `@AllowedHttpMethod(HttpMethod.HEAD)` beside it, or `head` to an XML `http-method` restriction, to
-accept both.
+`@HttpGet` and `@HttpGetOrPost` don't allow HEAD, so a method they annotate answers a HEAD with `405` even though
+the mapper routes the HEAD to it. Add `@AllowedHttpMethod(HttpMethod.HEAD)` beside the annotation to accept it. An
+XML `http-method` restriction likewise needs `head` to accept a HEAD. When both are present, the HEAD must be
+allowed by each.
 
 ## Resources
 
