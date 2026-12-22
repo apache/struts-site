@@ -221,8 +221,8 @@ Unexpected Exception caught setting 'submit' on 'class org.apache.struts.edit.ac
 <p>If you’re not familiar with setting up a custom interceptor stack for your Struts application review <a href="introducing-interceptors">Introducing Interceptors</a>.</p>
 
 <p>To exclude specific parameters from being processed by the Struts framework you need to add those parameter names 
-to the list of excluded parameters. One way to do this is by adding those parameter names to the collection of <code class="language-plaintext highlighter-rouge">excludedParams</code> 
-for the Parameters interceptor. You can do this by modifying the Parameters interceptor in setting up the stack of interceptors 
+to the list of excluded parameters. One way to do this is by adding those parameter names with the <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code> 
+param of the Parameters interceptor (since 7.6.0). You can do this by modifying the Parameters interceptor in setting up the stack of interceptors 
 used by your Struts application. For example:</p>
 
 <p><strong>Setup Interceptor Stack To Exclude submit Parameter</strong></p>
@@ -232,7 +232,7 @@ used by your Struts application. For example:</p>
         <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"defaultStack"</span><span class="nt">&gt;</span>
             <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logEnabled"</span><span class="nt">&gt;</span>true<span class="nt">&lt;/param&gt;</span>
             <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logLevel"</span><span class="nt">&gt;</span>ERROR<span class="nt">&lt;/param&gt;</span>
-            <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.excludeParams"</span><span class="nt">&gt;</span>dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*,submit<span class="nt">&lt;/param&gt;</span>
+            <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.additionalExcludeParams"</span><span class="nt">&gt;</span>submit<span class="nt">&lt;/param&gt;</span>
         <span class="nt">&lt;/interceptor-ref&gt;</span>
     <span class="nt">&lt;/interceptor-stack&gt;</span>
 <span class="nt">&lt;/interceptors&gt;</span>
@@ -240,21 +240,28 @@ used by your Struts application. For example:</p>
 <span class="nt">&lt;default-interceptor-ref</span> <span class="na">name=</span><span class="s">"appDefault"</span> <span class="nt">/&gt;</span>
 </code></pre></div></div>
 
-<p>The value of node <code class="language-plaintext highlighter-rouge">&lt;param name="params.excludeParams"&gt;</code> is a comma-delimited list of regular expressions or simple 
+<p>The value of node <code class="language-plaintext highlighter-rouge">&lt;param name="params.additionalExcludeParams"&gt;</code> is a comma-delimited list of regular expressions or simple 
 Strings that identify request parameters that should NOT be processed by the Parameters interceptor. To exclude 
-the <code class="language-plaintext highlighter-rouge">submit</code> parameter (which is the name of the submit button in the form code above), I just added <code class="language-plaintext highlighter-rouge">submit</code> to the list.</p>
+the <code class="language-plaintext highlighter-rouge">submit</code> parameter (which is the name of the submit button in the form code above), I just listed <code class="language-plaintext highlighter-rouge">submit</code>.</p>
 
-<p>See the <a href="../core-developers/struts-default-xml">Basic Stack of Interceptors described here</a> to view the initial 
-set of parameter names/regular expressions to exclude. Be sure to copy over the list of parameters already being excluded 
-and then add your own parameters to the end separated by commas.</p>
+<p>The parameter names the framework already excludes (see <a href="../security/#accepted--excluded-patterns">Accepted / Excluded Patterns</a>) 
+stay excluded, there is no need to copy them. Do not use the older <code class="language-plaintext highlighter-rouge">excludeParams</code> param for this: it is deprecated 
+since 7.6.0 and <strong>replaces</strong> the excluded patterns of the framework instead of adding to them.</p>
+
+<p>Before 7.6.0 there is no <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code>. Use the <code class="language-plaintext highlighter-rouge">struts.additional.excludedPatterns</code> constant instead 
+of <code class="language-plaintext highlighter-rouge">excludeParams</code>. It keeps the patterns of the framework too, but it applies globally, to every interceptor stack 
+of the application:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.additional.excludedPatterns"</span> <span class="na">value=</span><span class="s">"submit"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
 
 <h2 id="example-application">Example Application</h2>
 
 <p>Download the example application, <a href="https://github.com/apache/struts-examples/tree/main/exclude-parameters">exclude-params</a> 
 that demonstrates excluding a request parameter. See the project’s README.txt file for how to build and run the application.</p>
 
-<p>To see the log messages written when not excluding the submit parameter remove the <code class="language-plaintext highlighter-rouge">,submit</code> from the list of excluded 
-parameter values in the struts.xml file. Then rebuild and redeploy the application and view the console when running the application.</p>
+<p>To see the log messages written when not excluding the submit parameter remove <code class="language-plaintext highlighter-rouge">submit</code> from the excluded 
+parameters in the struts.xml file. Then rebuild and redeploy the application and view the console when running the application.</p>
 
 <h2 id="summary">Summary</h2>
 
@@ -262,7 +269,7 @@ parameter values in the struts.xml file. Then rebuild and redeploy the applicati
 be processed. During development of a Struts web application it’s a good practice to review these log messages to determine 
 if there are any parameters that the framework should not process. For those parameters the Struts framework should 
 not process add the parameter name (or a regular expression that can be used to identify multiple parameter names) 
-to the comma-delimited list that is the value for the <code class="language-plaintext highlighter-rouge">&lt;param name="params.excludeParams"&gt;</code> node.</p>
+to the comma-delimited list that is the value for the <code class="language-plaintext highlighter-rouge">&lt;param name="params.additionalExcludeParams"&gt;</code> node.</p>
 
 <table>
   <tbody>

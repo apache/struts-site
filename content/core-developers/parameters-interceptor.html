@@ -223,7 +223,10 @@ for documentation and examples on how to use this feature.</p>
   <li><code class="language-plaintext highlighter-rouge">ordered</code> - set to true if you want the top-down property setter behaviour</li>
   <li><code class="language-plaintext highlighter-rouge">acceptParamNames</code> - a comma delimited list of regular expressions to describe a allowlist of accepted parameter names. 
 Don’t change the default unless you know what you are doing in terms of security implications</li>
-  <li><code class="language-plaintext highlighter-rouge">excludeParams</code> - a comma delimited list of regular expressions to describe a denylist of not allowed parameter names</li>
+  <li><code class="language-plaintext highlighter-rouge">additionalExcludeParams</code> - a comma delimited list of regular expressions to describe not allowed parameter names, 
+added to the excluded patterns defined by the framework (since 7.6.0)</li>
+  <li><code class="language-plaintext highlighter-rouge">excludeParams</code> - deprecated since 7.6.0, use <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code>. A comma delimited list of regular expressions 
+to describe a denylist of not allowed parameter names, it <strong>replaces</strong> the excluded patterns defined by the framework</li>
   <li><code class="language-plaintext highlighter-rouge">acceptedValuePatterns</code> - a comma delimited list of regular expressions to describe a allowlist of accepted parameter values</li>
   <li><code class="language-plaintext highlighter-rouge">excludedValuePatterns</code> - a comma delimited list of regular expressions to describe a denylist of not allowed parameter values</li>
   <li><code class="language-plaintext highlighter-rouge">paramNameMaxLength</code> - the maximum length of parameter names; parameters with longer names will be ignored; 
@@ -232,16 +235,27 @@ the default is 100 characters</li>
 
 <h2 id="excluding-parameters">Excluding parameters</h2>
 
-<p>This interceptor can be forced to ignore parameters, by setting its <code class="language-plaintext highlighter-rouge">excludeParams</code> attribute. This attribute accepts 
-a comma separated list of regular expressions. When any of these expressions match the name of a parameter, such parameter 
-will be ignored by the interceptor. Interceptor stacks defined by Struts already exclude some parameters:</p>
+<p>This interceptor can be forced to ignore parameters, by setting its <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code> attribute (since 7.6.0). 
+This attribute accepts a comma separated list of regular expressions. When any of these expressions match the name 
+of a parameter, such parameter will be ignored by the interceptor. The expressions are added to the excluded patterns 
+the framework already defines (see <a href="../../security/#accepted--excluded-patterns">Accepted / Excluded Patterns</a>), which stay 
+in place, and they apply only to the interceptor stack or action they are set on.</p>
 
-<p><strong>Default List of Parameters Excluded</strong></p>
+<blockquote>
+  <p>The older <code class="language-plaintext highlighter-rouge">excludeParams</code> attribute is deprecated since 7.6.0. It <strong>replaces</strong> the excluded patterns defined by 
+the framework, so a list that does not repeat every one of them stops excluding what is left out. Older versions 
+of this page showed such a list. To replace the patterns on purpose use the <code class="language-plaintext highlighter-rouge">struts.override.excludedPatterns</code> 
+constant or provide your own <code class="language-plaintext highlighter-rouge">ExcludedPatternsChecker</code>.</p>
+</blockquote>
 
-<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*
-</code></pre></div></div>
+<blockquote>
+  <p>Before 7.6.0 there is no <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code>. Use the <code class="language-plaintext highlighter-rouge">struts.additional.excludedPatterns</code> constant instead 
+of <code class="language-plaintext highlighter-rouge">excludeParams</code>, for example <code class="language-plaintext highlighter-rouge">&lt;constant name="struts.additional.excludedPatterns" value="submit"/&gt;</code>. It keeps 
+the patterns defined by the framework too, but it applies globally: to every interceptor stack of the application, 
+and to the Cookie Interceptor as well.</p>
+</blockquote>
 
-<p>Below is an example of adding a parameter named submit to the list of parameters that should be excluded.</p>
+<p>Below is an example of adding a parameter named submit to the parameters that should be excluded.</p>
 
 <p><strong>Setup Interceptor Stack To Exclude submit Parameter</strong></p>
 
@@ -250,7 +264,7 @@ will be ignored by the interceptor. Interceptor stacks defined by Struts already
     <span class="nt">&lt;interceptor-ref</span> <span class="na">name=</span><span class="s">"defaultStack"</span><span class="nt">&gt;</span>
        <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logEnabled"</span><span class="nt">&gt;</span>true<span class="nt">&lt;/param&gt;</span>
        <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"exception.logLevel"</span><span class="nt">&gt;</span>ERROR<span class="nt">&lt;/param&gt;</span>
-       <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.excludeParams"</span><span class="nt">&gt;</span>dojo..*,^struts..*,^session..*,^request..*,^application..*,^servlet(Request|Response)..*,parameters...*,submit<span class="nt">&lt;/param&gt;</span>
+       <span class="nt">&lt;param</span> <span class="na">name=</span><span class="s">"params.additionalExcludeParams"</span><span class="nt">&gt;</span>submit<span class="nt">&lt;/param&gt;</span>
     <span class="nt">&lt;/interceptor-ref&gt;</span>
   <span class="nt">&lt;/interceptor-stack&gt;</span>
 <span class="nt">&lt;/interceptors&gt;</span>
@@ -299,7 +313,7 @@ patterns, name length) is never set, even if the action accepts it.</p>
 </blockquote>
 
 <blockquote>
-  <p>To relax the rules for a single action, set the interceptor parameters (<code class="language-plaintext highlighter-rouge">acceptParamNames</code>, <code class="language-plaintext highlighter-rouge">excludeParams</code>, 
+  <p>To change the rules for a single action, set the interceptor parameters (<code class="language-plaintext highlighter-rouge">acceptParamNames</code>, <code class="language-plaintext highlighter-rouge">additionalExcludeParams</code>, 
 <code class="language-plaintext highlighter-rouge">acceptedValuePatterns</code>, <code class="language-plaintext highlighter-rouge">excludedValuePatterns</code>) in that action’s configuration instead:</p>
 </blockquote>
 
