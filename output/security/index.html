@@ -156,6 +156,7 @@
   <li><a href="#security-tips" id="markdown-toc-security-tips">Security tips</a>    <ul>
       <li><a href="#restrict-access-to-the-config-browser-plugin" id="markdown-toc-restrict-access-to-the-config-browser-plugin">Restrict access to the Config Browser Plugin</a></li>
       <li><a href="#dont-mix-different-access-levels-in-the-same-namespace" id="markdown-toc-dont-mix-different-access-levels-in-the-same-namespace">Don’t mix different access levels in the same namespace</a></li>
+      <li><a href="#keep-state-set-by-interceptors-off-modeldriven-actions" id="markdown-toc-keep-state-set-by-interceptors-off-modeldriven-actions">Keep state set by interceptors off ModelDriven actions</a></li>
       <li><a href="#restrict-the-http-methods-an-action-accepts" id="markdown-toc-restrict-the-http-methods-an-action-accepts">Restrict the HTTP methods an action accepts</a></li>
       <li><a href="#never-expose-jsp-files-directly" id="markdown-toc-never-expose-jsp-files-directly">Never expose JSP files directly</a></li>
       <li><a href="#disable-devmode" id="markdown-toc-disable-devmode">Disable devMode</a></li>
@@ -230,6 +231,16 @@ default) also handles a request whose action name doesn’t match <code class="l
 <a href="../core-developers/action-mapper#allowed-action-name-regex">Allowed action name RegEx</a>. With the 
 <a href="../plugins/convention/#unknown-action-names">Convention Plugin</a> the <code class="language-plaintext highlighter-rouge">index</code> action of a namespace handles every 
 unknown action name in that namespace.</p>
+
+<h3 id="keep-state-set-by-interceptors-off-modeldriven-actions">Keep state set by interceptors off ModelDriven actions</h3>
+
+<p>Applications often have an interceptor that passes the signed-in user, a tenant or similar state to the action through
+a setter. Avoid doing this on an action that implements <code class="language-plaintext highlighter-rouge">ModelDriven</code>: every property of the model can be set from the
+request without annotations, and the model sits above the action on the value stack, so a model property with the same
+name is found before the action’s. Read such state from the session or another server-side source where you need it.
+Alternatively, drop <code class="language-plaintext highlighter-rouge">ModelDriven</code>, accept request data through action properties annotated with <code class="language-plaintext highlighter-rouge">@StrutsParameter</code>, and
+leave the setter the interceptor calls without the annotation. Never put such state on the model itself. See
+<a href="../core-developers/struts-parameter-annotation#modeldriven-actions">ModelDriven actions</a>.</p>
 
 <h3 id="restrict-the-http-methods-an-action-accepts">Restrict the HTTP methods an action accepts</h3>
 
@@ -425,6 +436,11 @@ the option only has an effect when <code class="language-plaintext highlighter-r
 also covers values the <a href="../core-developers/alias-interceptor">Alias Interceptor</a> copies from the value stack. 
 On earlier releases, including 6.x, chained values are not checked against the annotation. The <a href="../core-developers/struts-parameter-annotation">StrutsParameter Annotation</a> 
 page lists every place where the annotation is checked.</p>
+
+<p>Since Struts 7.6.0 the annotation is also checked on the member a request parameter, a cookie or, where the annotation
+is required for it, an alias actually binds to. This is controlled by
+<code class="language-plaintext highlighter-rouge">struts.parameters.requireAnnotations.enforceOnResolvedMember</code>, which is <code class="language-plaintext highlighter-rouge">true</code> by default; keep it enabled. See
+<a href="../core-developers/struts-parameter-annotation#the-member-that-receives-the-value">The member that receives the value</a>.</p>
 
 <h3 id="do-not-define-setters-when-not-needed">Do not define setters when not needed</h3>
 
