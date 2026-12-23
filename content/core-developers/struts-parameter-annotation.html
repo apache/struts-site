@@ -156,6 +156,7 @@
 
 <ul id="markdown-toc">
   <li><a href="#where-authorization-applies" id="markdown-toc-where-authorization-applies">Where authorization applies</a>    <ul>
+      <li><a href="#the-member-that-receives-the-value" id="markdown-toc-the-member-that-receives-the-value">The member that receives the value</a></li>
       <li><a href="#creator-bound-properties" id="markdown-toc-creator-bound-properties">Creator-bound properties</a></li>
       <li><a href="#rest-body-properties-are-matched-by-their-java-name" id="markdown-toc-rest-body-properties-are-matched-by-their-java-name">REST body properties are matched by their Java name</a></li>
       <li><a href="#jackson-any-setters" id="markdown-toc-jackson-any-setters">Jackson any-setters</a></li>
@@ -201,6 +202,32 @@ the target object. This covers the properties the deserializer binds <strong>by 
 REST plugin a Jackson any-setter is covered only when you opt in — see
 <a href="#jackson-any-setters">Jackson any-setters</a> below.</li>
 </ul>
+
+<h3 id="the-member-that-receives-the-value">The member that receives the value</h3>
+
+<p>A parameter name is resolved against the value stack, which can hold more than one object, for example a <code class="language-plaintext highlighter-rouge">ModelDriven</code>
+model above the action. Struts first checks the annotation on the member the name is expected to reach. Since Struts
+7.6.0 it also checks the member OGNL actually uses on an object in the value stack while the value is bound
+(<a href="https://issues.apache.org/jira/browse/WW-5993">WW-5993</a>). If that member does not belong to the model and is not
+annotated with a sufficient <code class="language-plaintext highlighter-rouge">depth</code>, the value is not bound. Nested objects need no annotations of their own: the
+<code class="language-plaintext highlighter-rouge">depth</code> on the getter that leads to them covers them, as before.</p>
+
+<p>The check covers request parameters, cookies and aliases. An alias is checked when its value comes from a request
+parameter, or from the value stack with <code class="language-plaintext highlighter-rouge">struts.chaining.requireAnnotations</code> enabled. Action chaining and the JSON and
+REST plugins do not use this check. It is on by default, only has an effect when <code class="language-plaintext highlighter-rouge">struts.parameters.requireAnnotations</code>
+is enabled, and skips non-nested names when <code class="language-plaintext highlighter-rouge">struts.parameters.requireAnnotations.transitionMode</code> is enabled.</p>
+
+<p>If a value stops binding after an upgrade to 7.6.0, enable <code class="language-plaintext highlighter-rouge">devMode</code> in development. The refused member and its class
+are then logged as an error, and also added as an action message when the object is <code class="language-plaintext highlighter-rouge">ValidationAware</code>, as <code class="language-plaintext highlighter-rouge">ActionSupport</code>
+is. Without <code class="language-plaintext highlighter-rouge">devMode</code> the refusal is logged at debug level. If a request is meant to set that member, annotate it with an
+appropriate <code class="language-plaintext highlighter-rouge">depth</code>. To bind without the check while you prepare the application, turn it off:</p>
+
+<div class="language-xml highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nt">&lt;constant</span> <span class="na">name=</span><span class="s">"struts.parameters.requireAnnotations.enforceOnResolvedMember"</span> <span class="na">value=</span><span class="s">"false"</span><span class="nt">/&gt;</span>
+</code></pre></div></div>
+
+<p>An annotated getter that returns the action itself does not cover the action’s other members. With <code class="language-plaintext highlighter-rouge">getSelf()</code> returning
+<code class="language-plaintext highlighter-rouge">this</code>, <code class="language-plaintext highlighter-rouge">self.name</code> binds only if <code class="language-plaintext highlighter-rouge">setName</code> is annotated too, with a <code class="language-plaintext highlighter-rouge">depth</code> that covers the whole name:
+<code class="language-plaintext highlighter-rouge">@StrutsParameter(depth = 1)</code>. Prefer sending <code class="language-plaintext highlighter-rouge">name</code> directly.</p>
 
 <h3 id="creator-bound-properties">Creator-bound properties</h3>
 
