@@ -238,9 +238,16 @@ not just on the request-parameter fallback.</p>
   </li>
 </ul>
 
-<p>In both cases a rejected target is skipped and logged at <code class="language-plaintext highlighter-rouge">WARN</code>, and authorization uses the same
-<code class="language-plaintext highlighter-rouge">ParameterAuthorizer</code> service the Parameters and Chaining interceptors use. While an application is
-migrating,
+<p>In both cases a target whose name is not authorized is skipped and logged at <code class="language-plaintext highlighter-rouge">WARN</code>, and
+authorization uses the same <code class="language-plaintext highlighter-rouge">ParameterAuthorizer</code> service the Parameters and Chaining interceptors use.</p>
+
+<p>Since Struts 7.6.0, wherever the annotation is required, it is also checked on the member the alias
+actually binds to (see
+<a href="struts-parameter-annotation.html#the-member-that-receives-the-value">The member that receives the value</a>).
+A target refused by that check is not set either, but the refusal is logged at <code class="language-plaintext highlighter-rouge">DEBUG</code>, or as an
+error when <code class="language-plaintext highlighter-rouge">devMode</code> is enabled.</p>
+
+<p>While an application is migrating,
 <a href="../../security/#defining-and-annotating-your-action-parameters"><code class="language-plaintext highlighter-rouge">struts.parameters.requireAnnotations.transitionMode=true</code></a>
 exempts non-nested alias targets, the same way it exempts any other non-nested setter, on both paths
 above. Nested targets — an alias map value such as <code class="language-plaintext highlighter-rouge">'bean.bar'</code> is valid — still need the
