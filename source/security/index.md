@@ -54,6 +54,16 @@ default) also handles a request whose action name doesn't match `struts.allowed.
 [Convention Plugin](../plugins/convention/#unknown-action-names) the `index` action of a namespace handles every 
 unknown action name in that namespace.
 
+### Keep state set by interceptors off ModelDriven actions
+
+Applications often have an interceptor that passes the signed-in user, a tenant or similar state to the action through
+a setter. Avoid doing this on an action that implements `ModelDriven`: every property of the model can be set from the
+request without annotations, and the model sits above the action on the value stack, so a model property with the same
+name is found before the action's. Read such state from the session or another server-side source where you need it.
+Alternatively, drop `ModelDriven`, accept request data through action properties annotated with `@StrutsParameter`, and
+leave the setter the interceptor calls without the annotation. Never put such state on the model itself. See
+[ModelDriven actions](../core-developers/struts-parameter-annotation#modeldriven-actions).
+
 ### Restrict the HTTP methods an action accepts
 
 An action that changes state should not be reachable with `GET`. You can restrict the HTTP methods an action accepts 
@@ -229,6 +239,11 @@ the option only has an effect when `struts.parameters.requireAnnotations` is ena
 also covers values the [Alias Interceptor](../core-developers/alias-interceptor) copies from the value stack. 
 On earlier releases, including 6.x, chained values are not checked against the annotation. The [StrutsParameter Annotation](../core-developers/struts-parameter-annotation) 
 page lists every place where the annotation is checked.
+
+Since Struts 7.6.0 the annotation is also checked on the member a request parameter, a cookie or, where the annotation
+is required for it, an alias actually binds to. This is controlled by
+`struts.parameters.requireAnnotations.enforceOnResolvedMember`, which is `true` by default; keep it enabled. See
+[The member that receives the value](../core-developers/struts-parameter-annotation#the-member-that-receives-the-value).
 
 ### Do not define setters when not needed
 
