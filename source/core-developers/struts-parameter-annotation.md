@@ -129,12 +129,12 @@ The exemption holds on **every** input channel listed above — request
 parameters, JSON bodies and REST bodies alike — because they all resolve the
 authorization target the same way. It is not a JSON- or REST-specific behavior.
 
-The exemption is narrowly scoped. It applies only when the action itself
-implements `ModelDriven` *and* the object being populated is its model rather
-than the action. A root object configured elsewhere — for example the JSON
-interceptor's `root` expression on an action that does not implement
-`ModelDriven` — is not exempt, and each member it binds still requires
-`@StrutsParameter`.
+The exemption applies only when the action itself implements `ModelDriven` *and*
+the object being populated is its model or, for a JSON body, the bean the
+interceptor's `root` points to: by configuring `root` you choose to expose that
+bean. On an action that does not implement `ModelDriven`, a `root`
+bean is not exempt, and each member it binds still requires `@StrutsParameter`.
+See [Annotations and the `root` object](../plugins/json/#annotations-and-the-root-object).
 
 The exemption lifts the annotation requirement only. The other parameter-name
 checks — accepted and excluded name patterns, and `ParameterNameAware` — still
@@ -142,7 +142,8 @@ apply to a model's parameters as they do to an action's.
 
 ### The action's own members are not exempt
 
-Since Struts 7.4.0 the exemption covers the model and only the model. A parameter
+Since Struts 7.4.0 the exemption covers the model, or the bean the JSON
+interceptor's `root` points to, but not the action's own members. A parameter
 name is resolved against the whole value stack, which holds the action underneath
 the model, so a name can land on a property of the action itself; that property
 needs `@StrutsParameter` exactly as it would on any other action. The decision is
