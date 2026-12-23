@@ -146,6 +146,10 @@ populated, **make sure this object is not null**.
 </interceptor-ref>
 ```
 
+On the interceptor, use a plain property path such as `preferences` or `user.preferences`: for a JSON array body the last
+segment is used as the property name. The setting also affects which properties need `@StrutsParameter`, see
+[Annotations and the `root` object](#annotations-and-the-root-object).
+
 ### Wrapping
 
 For several reasons you might want to wrap the JSON output with some text, like wrapping with comments, adding a prefix, 
@@ -694,9 +698,44 @@ The reader and writer implementations are also pluggable via
 ### Parameter authorization
 
 JSON deserialization enforces the [`@StrutsParameter`](../../core-developers/struts-parameter-annotation.html)
-annotation **per property, during deserialization** — unauthorized fields are
-never set on the target object. Annotate the action properties that may be
-populated from the JSON request body.
+annotation **per property, during deserialization**. Annotate the action
+properties that may be populated from the JSON request body; a property that
+needs the annotation and does not have it is not set.
+
+#### Annotations and the `root` object
+
+Which properties need the annotation depends on the action and on the
+interceptor's `root`:
+
+| Action | `root` | What the JSON body may set |
+|--------|--------|----------------------------|
+| implements `ModelDriven` | not set | every property of the model, no annotations needed |
+| implements `ModelDriven` | a bean, for example `preferences` | every property of that bean, no annotations needed |
+| any other action | not set | the annotated properties of the action |
+| any other action | a bean, for example `preferences` | the annotated properties of that bean |
+
+On a `ModelDriven` action, configuring `root` is your decision to expose that
+bean, just as returning an object from `getModel()` exposes the model. The whole
+bean can be populated, including its nested properties, and annotations on some of
+its members do not protect the others. Point `root` only at an object made to
+receive request data, never at a domain or persistence entity.
+{:.alert .alert-warning}
+
+When the request body is a JSON array, `root` names the collection property to
+set, for example `items` or `user.items`. The table then applies to the object
+that holds the collection: for `items` the model of a `ModelDriven` action or the
+action itself, for `user.items` the `user` bean. Where annotations are needed,
+annotate the collection property, see
+[Collections](../../core-developers/struts-parameter-annotation.html#collections).
+
+On a `ModelDriven` action only the annotation requirement is lifted. For every
+action the checks in [Input parameter filtering](#input-parameter-filtering)
+still apply as configured.
+
+The first row assumes that the `modelDriven` interceptor runs before `json`, so
+that the model is already on the value stack. Otherwise the body is applied to
+the action, and only its annotated properties are set. The second row applies in
+either order.
 
 ### Input parameter filtering
 
