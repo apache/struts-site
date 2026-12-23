@@ -36,6 +36,33 @@ channel that can populate an action from request data:
   REST plugin a Jackson any-setter is covered only when you opt in — see
   [Jackson any-setters](#jackson-any-setters) below.
 
+### The member that receives the value
+
+A parameter name is resolved against the value stack, which can hold more than one object, for example a `ModelDriven`
+model above the action. Struts first checks the annotation on the member the name is expected to reach. Since Struts
+7.6.0 it also checks the member OGNL actually uses on an object in the value stack while the value is bound
+([WW-5993](https://issues.apache.org/jira/browse/WW-5993)). If that member does not belong to the model and is not
+annotated with a sufficient `depth`, the value is not bound. Nested objects need no annotations of their own: the
+`depth` on the getter that leads to them covers them, as before.
+
+The check covers request parameters, cookies and aliases. An alias is checked when its value comes from a request
+parameter, or from the value stack with `struts.chaining.requireAnnotations` enabled. Action chaining and the JSON and
+REST plugins do not use this check. It is on by default, only has an effect when `struts.parameters.requireAnnotations`
+is enabled, and skips non-nested names when `struts.parameters.requireAnnotations.transitionMode` is enabled.
+
+If a value stops binding after an upgrade to 7.6.0, enable `devMode` in development. The refused member and its class
+are then logged as an error, and also added as an action message when the object is `ValidationAware`, as `ActionSupport`
+is. Without `devMode` the refusal is logged at debug level. If a request is meant to set that member, annotate it with an
+appropriate `depth`. To bind without the check while you prepare the application, turn it off:
+
+```xml
+<constant name="struts.parameters.requireAnnotations.enforceOnResolvedMember" value="false"/>
+```
+
+An annotated getter that returns the action itself does not cover the action's other members. With `getSelf()` returning
+`this`, `self.name` binds only if `setName` is annotated too, with a `depth` that covers the whole name:
+`@StrutsParameter(depth = 1)`. Prefer sending `name` directly.
+
 ### Creator-bound properties
 
 Up to Struts 7.2.1 the REST plugin's authorization wrapper covered only properties Jackson populates through a setter,
