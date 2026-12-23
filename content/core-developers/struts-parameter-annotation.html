@@ -293,12 +293,12 @@ been the authorization target since Struts 7.0.0.</p>
 parameters, JSON bodies and REST bodies alike — because they all resolve the
 authorization target the same way. It is not a JSON- or REST-specific behavior.</p>
 
-<p>The exemption is narrowly scoped. It applies only when the action itself
-implements <code class="language-plaintext highlighter-rouge">ModelDriven</code> <em>and</em> the object being populated is its model rather
-than the action. A root object configured elsewhere — for example the JSON
-interceptor’s <code class="language-plaintext highlighter-rouge">root</code> expression on an action that does not implement
-<code class="language-plaintext highlighter-rouge">ModelDriven</code> — is not exempt, and each member it binds still requires
-<code class="language-plaintext highlighter-rouge">@StrutsParameter</code>.</p>
+<p>The exemption applies only when the action itself implements <code class="language-plaintext highlighter-rouge">ModelDriven</code> <em>and</em>
+the object being populated is its model or, for a JSON body, the bean the
+interceptor’s <code class="language-plaintext highlighter-rouge">root</code> points to: by configuring <code class="language-plaintext highlighter-rouge">root</code> you choose to expose that
+bean. On an action that does not implement <code class="language-plaintext highlighter-rouge">ModelDriven</code>, a <code class="language-plaintext highlighter-rouge">root</code>
+bean is not exempt, and each member it binds still requires <code class="language-plaintext highlighter-rouge">@StrutsParameter</code>.
+See <a href="../plugins/json/#annotations-and-the-root-object">Annotations and the <code class="language-plaintext highlighter-rouge">root</code> object</a>.</p>
 
 <p>The exemption lifts the annotation requirement only. The other parameter-name
 checks — accepted and excluded name patterns, and <code class="language-plaintext highlighter-rouge">ParameterNameAware</code> — still
@@ -306,7 +306,8 @@ apply to a model’s parameters as they do to an action’s.</p>
 
 <h3 id="the-actions-own-members-are-not-exempt">The action’s own members are not exempt</h3>
 
-<p>Since Struts 7.4.0 the exemption covers the model and only the model. A parameter
+<p>Since Struts 7.4.0 the exemption covers the model, or the bean the JSON
+interceptor’s <code class="language-plaintext highlighter-rouge">root</code> points to, but not the action’s own members. A parameter
 name is resolved against the whole value stack, which holds the action underneath
 the model, so a name can land on a property of the action itself; that property
 needs <code class="language-plaintext highlighter-rouge">@StrutsParameter</code> exactly as it would on any other action. The decision is

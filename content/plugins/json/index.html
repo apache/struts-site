@@ -361,6 +361,10 @@ populated, <strong>make sure this object is not null</strong>.</p>
 <span class="nt">&lt;/interceptor-ref&gt;</span>
 </code></pre></div></div>
 
+<p>On the interceptor, use a plain property path such as <code class="language-plaintext highlighter-rouge">preferences</code> or <code class="language-plaintext highlighter-rouge">user.preferences</code>: for a JSON array body the last
+segment is used as the property name. The setting also affects which properties need <code class="language-plaintext highlighter-rouge">@StrutsParameter</code>, see
+<a href="#annotations-and-the-root-object">Annotations and the <code class="language-plaintext highlighter-rouge">root</code> object</a>.</p>
+
 <h3 id="wrapping">Wrapping</h3>
 
 <p>For several reasons you might want to wrap the JSON output with some text, like wrapping with comments, adding a prefix, 
@@ -916,9 +920,68 @@ no constant.</p>
 <h3 id="parameter-authorization">Parameter authorization</h3>
 
 <p>JSON deserialization enforces the <a href="../../core-developers/struts-parameter-annotation.html"><code class="language-plaintext highlighter-rouge">@StrutsParameter</code></a>
-annotation <strong>per property, during deserialization</strong> — unauthorized fields are
-never set on the target object. Annotate the action properties that may be
-populated from the JSON request body.</p>
+annotation <strong>per property, during deserialization</strong>. Annotate the action
+properties that may be populated from the JSON request body; a property that
+needs the annotation and does not have it is not set.</p>
+
+<h4 id="annotations-and-the-root-object">Annotations and the <code class="language-plaintext highlighter-rouge">root</code> object</h4>
+
+<p>Which properties need the annotation depends on the action and on the
+interceptor’s <code class="language-plaintext highlighter-rouge">root</code>:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Action</th>
+      <th><code class="language-plaintext highlighter-rouge">root</code></th>
+      <th>What the JSON body may set</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>implements <code class="language-plaintext highlighter-rouge">ModelDriven</code></td>
+      <td>not set</td>
+      <td>every property of the model, no annotations needed</td>
+    </tr>
+    <tr>
+      <td>implements <code class="language-plaintext highlighter-rouge">ModelDriven</code></td>
+      <td>a bean, for example <code class="language-plaintext highlighter-rouge">preferences</code></td>
+      <td>every property of that bean, no annotations needed</td>
+    </tr>
+    <tr>
+      <td>any other action</td>
+      <td>not set</td>
+      <td>the annotated properties of the action</td>
+    </tr>
+    <tr>
+      <td>any other action</td>
+      <td>a bean, for example <code class="language-plaintext highlighter-rouge">preferences</code></td>
+      <td>the annotated properties of that bean</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="alert alert-warning">On a <code class="language-plaintext highlighter-rouge">ModelDriven</code> action, configuring <code class="language-plaintext highlighter-rouge">root</code> is your decision to expose that
+bean, just as returning an object from <code class="language-plaintext highlighter-rouge">getModel()</code> exposes the model. The whole
+bean can be populated, including its nested properties, and annotations on some of
+its members do not protect the others. Point <code class="language-plaintext highlighter-rouge">root</code> only at an object made to
+receive request data, never at a domain or persistence entity.</p>
+
+<p>When the request body is a JSON array, <code class="language-plaintext highlighter-rouge">root</code> names the collection property to
+set, for example <code class="language-plaintext highlighter-rouge">items</code> or <code class="language-plaintext highlighter-rouge">user.items</code>. The table then applies to the object
+that holds the collection: for <code class="language-plaintext highlighter-rouge">items</code> the model of a <code class="language-plaintext highlighter-rouge">ModelDriven</code> action or the
+action itself, for <code class="language-plaintext highlighter-rouge">user.items</code> the <code class="language-plaintext highlighter-rouge">user</code> bean. Where annotations are needed,
+annotate the collection property, see
+<a href="../../core-developers/struts-parameter-annotation.html#collections">Collections</a>.</p>
+
+<p>On a <code class="language-plaintext highlighter-rouge">ModelDriven</code> action only the annotation requirement is lifted. For every
+action the checks in <a href="#input-parameter-filtering">Input parameter filtering</a>
+still apply as configured.</p>
+
+<p>The first row assumes that the <code class="language-plaintext highlighter-rouge">modelDriven</code> interceptor runs before <code class="language-plaintext highlighter-rouge">json</code>, so
+that the model is already on the value stack. Otherwise the body is applied to
+the action, and only its annotated properties are set. The second row applies in
+either order.</p>
 
 <h3 id="input-parameter-filtering">Input parameter filtering</h3>
 
