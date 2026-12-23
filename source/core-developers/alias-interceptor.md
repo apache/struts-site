@@ -71,9 +71,16 @@ each is authorized differently:
   this interceptor's traditional behavior. With it on, an unannotated target is rejected here too,
   not just on the request-parameter fallback.
 
-In both cases a rejected target is skipped and logged at `WARN`, and authorization uses the same
-`ParameterAuthorizer` service the Parameters and Chaining interceptors use. While an application is
-migrating,
+In both cases a target whose name is not authorized is skipped and logged at `WARN`, and
+authorization uses the same `ParameterAuthorizer` service the Parameters and Chaining interceptors use.
+
+Since Struts 7.6.0, wherever the annotation is required, it is also checked on the member the alias
+actually binds to (see
+[The member that receives the value](struts-parameter-annotation.html#the-member-that-receives-the-value)).
+A target refused by that check is not set either, but the refusal is logged at `DEBUG`, or as an
+error when `devMode` is enabled.
+
+While an application is migrating,
 [`struts.parameters.requireAnnotations.transitionMode=true`](../../security/#defining-and-annotating-your-action-parameters)
 exempts non-nested alias targets, the same way it exempts any other non-nested setter, on both paths
 above. Nested targets — an alias map value such as `'bean.bar'` is valid — still need the
