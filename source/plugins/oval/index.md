@@ -125,9 +125,9 @@ The OVal annotations (and corresponding XML tags) have a _message_  attribute th
 **BookAction.properties**
 
 ```text
-notnull.field=${field.name} cannot be null
+title.required=title cannot be null
 
-field.too.long=${field.name} value is too long, allowed length is ${max}
+title.too.long=title value is too long, allowed length is ${max}
 ```
 
 and this class:
@@ -136,8 +136,8 @@ and this class:
 
 ```java
 public class BookActionextends extends ActionSupport {
-    @NotNull(message = "notnull.field")
-    @Length(max = 3, message = "field.too.long")
+    @NotNull(message = "title.required")
+    @Length(max = 3, message = "title.too.long")
     private String title;
 
     @NotNull(message = "You must enter a valid ISBN")
@@ -155,6 +155,10 @@ When that action is validated, the field errors would be:
 + "title value is too long, allowed length is 3"
 
 The current OVal "context" object is pushed into the stack for each validator, so it can be accessed from the property file to build the error message. See the [OVal javadoc](http://oval.sourceforge.net/api/net/sf/oval/context/FieldContext) for more properties available in the FieldContext class.
+
+> Note: Since Struts 6.14.0 a message can no longer read the name of the validated field with `${field.name}`: the
+> expression evaluates to an empty string. Write the field name in the message and use a separate message key for each
+> field, as in the example above.
 
 ## The OVal Validation Interceptor
 
