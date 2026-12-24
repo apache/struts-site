@@ -282,9 +282,9 @@
 
 <p><strong>BookAction.properties</strong></p>
 
-<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>notnull.field=${field.name} cannot be null
+<div class="language-text highlighter-rouge"><div class="highlight"><pre class="highlight"><code>title.required=title cannot be null
 
-field.too.long=${field.name} value is too long, allowed length is ${max}
+title.too.long=title value is too long, allowed length is ${max}
 </code></pre></div></div>
 
 <p>and this class:</p>
@@ -292,8 +292,8 @@ field.too.long=${field.name} value is too long, allowed length is ${max}
 <p><strong>BookAction.java</strong></p>
 
 <div class="language-java highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">public</span> <span class="kd">class</span> <span class="nc">BookActionextends</span> <span class="kd">extends</span> <span class="nc">ActionSupport</span> <span class="o">{</span>
-    <span class="nd">@NotNull</span><span class="o">(</span><span class="n">message</span> <span class="o">=</span> <span class="s">"notnull.field"</span><span class="o">)</span>
-    <span class="nd">@Length</span><span class="o">(</span><span class="n">max</span> <span class="o">=</span> <span class="mi">3</span><span class="o">,</span> <span class="n">message</span> <span class="o">=</span> <span class="s">"field.too.long"</span><span class="o">)</span>
+    <span class="nd">@NotNull</span><span class="o">(</span><span class="n">message</span> <span class="o">=</span> <span class="s">"title.required"</span><span class="o">)</span>
+    <span class="nd">@Length</span><span class="o">(</span><span class="n">max</span> <span class="o">=</span> <span class="mi">3</span><span class="o">,</span> <span class="n">message</span> <span class="o">=</span> <span class="s">"title.too.long"</span><span class="o">)</span>
     <span class="kd">private</span> <span class="nc">String</span> <span class="n">title</span><span class="o">;</span>
 
     <span class="nd">@NotNull</span><span class="o">(</span><span class="n">message</span> <span class="o">=</span> <span class="s">"You must enter a valid ISBN"</span><span class="o">)</span>
@@ -317,6 +317,12 @@ field.too.long=${field.name} value is too long, allowed length is ${max}
 </ul>
 
 <p>The current OVal “context” object is pushed into the stack for each validator, so it can be accessed from the property file to build the error message. See the <a href="http://oval.sourceforge.net/api/net/sf/oval/context/FieldContext">OVal javadoc</a> for more properties available in the FieldContext class.</p>
+
+<blockquote>
+  <p>Note: Since Struts 6.14.0 a message can no longer read the name of the validated field with <code class="language-plaintext highlighter-rouge">${field.name}</code>: the
+expression evaluates to an empty string. Write the field name in the message and use a separate message key for each
+field, as in the example above.</p>
+</blockquote>
 
 <h2 id="the-oval-validation-interceptor">The OVal Validation Interceptor</h2>
 
