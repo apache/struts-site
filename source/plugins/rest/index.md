@@ -53,10 +53,14 @@ the Javadoc for the class, details this logic.
 
 ### RESTful URL Mapping Logic
 
-This Restful action mapper enforces Ruby-On-Rails REST-style mappings. If the method is not specified (via `!` 
-or `method:` prefix), the method is "guessed" at using REST-style conventions that examine the URL and the HTTP method. 
-Special care has been given to ensure this mapper works correctly with the Convention plugin so that XML configuration 
-is unnecessary.
+This Restful action mapper enforces Ruby-On-Rails REST-style mappings. If the method is not specified (via `!`, 
+which only has a meaning when `struts.enable.DynamicMethodInvocation` is enabled), the method is "guessed" at using 
+REST-style conventions that examine the URL and the HTTP method. Special care has been given to ensure this mapper works 
+correctly with the Convention plugin so that XML configuration is unnecessary.
+
+Since 7.6.0, when `struts.enable.DynamicMethodInvocation` is disabled, which is the default, `!` is an ordinary character 
+in action names and ids: `GET /movies/Thrillers!` calls `show` with the id `Thrillers!`. With the same setting, earlier 
+versions drop the `!` and the text after it.
 
 This mapper supports the following parameters:
 
