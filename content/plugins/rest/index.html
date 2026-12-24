@@ -228,10 +228,14 @@ the Javadoc for the class, details this logic.</p>
 
 <h3 id="restful-url-mapping-logic">RESTful URL Mapping Logic</h3>
 
-<p>This Restful action mapper enforces Ruby-On-Rails REST-style mappings. If the method is not specified (via <code class="language-plaintext highlighter-rouge">!</code> 
-or <code class="language-plaintext highlighter-rouge">method:</code> prefix), the method is “guessed” at using REST-style conventions that examine the URL and the HTTP method. 
-Special care has been given to ensure this mapper works correctly with the Convention plugin so that XML configuration 
-is unnecessary.</p>
+<p>This Restful action mapper enforces Ruby-On-Rails REST-style mappings. If the method is not specified (via <code class="language-plaintext highlighter-rouge">!</code>, 
+which only has a meaning when <code class="language-plaintext highlighter-rouge">struts.enable.DynamicMethodInvocation</code> is enabled), the method is “guessed” at using 
+REST-style conventions that examine the URL and the HTTP method. Special care has been given to ensure this mapper works 
+correctly with the Convention plugin so that XML configuration is unnecessary.</p>
+
+<p>Since 7.6.0, when <code class="language-plaintext highlighter-rouge">struts.enable.DynamicMethodInvocation</code> is disabled, which is the default, <code class="language-plaintext highlighter-rouge">!</code> is an ordinary character 
+in action names and ids: <code class="language-plaintext highlighter-rouge">GET /movies/Thrillers!</code> calls <code class="language-plaintext highlighter-rouge">show</code> with the id <code class="language-plaintext highlighter-rouge">Thrillers!</code>. With the same setting, earlier 
+versions drop the <code class="language-plaintext highlighter-rouge">!</code> and the text after it.</p>
 
 <p>This mapper supports the following parameters:</p>
 
