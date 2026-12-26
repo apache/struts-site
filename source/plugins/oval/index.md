@@ -156,7 +156,7 @@ When that action is validated, the field errors would be:
 
 The current OVal "context" object is pushed into the stack for each validator, so it can be accessed from the property file to build the error message. See the [OVal javadoc](http://oval.sourceforge.net/api/net/sf/oval/context/FieldContext) for more properties available in the FieldContext class.
 
-> Note: Since Struts 6.14.0 a message can no longer read the name of the validated field with `${field.name}`: the
+> Note: Since Struts 6.13.0 a message can no longer read the name of the validated field with `${field.name}`: the
 > expression evaluates to an empty string. Write the field name in the message and use a separate message key for each
 > field, as in the example above.
 
