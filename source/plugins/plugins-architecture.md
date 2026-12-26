@@ -118,6 +118,8 @@ The following extension points are available in Struts 2:
 | struts.compoundRootAccessor             | Define a custom CompoundRootAccessor implementation, used to resolve classes and manipulate the CompoundRoot (since 6.4.0)                                                                   | singleton   | com.opensymphony.xwork2.ognl.accessor.RootAccessor               |
 | struts.methodAccessor                   | Define a custom MethodAccessor implementation, used to evaluate OGNL method calls (since 6.4.0)                                                                                              | singleton   | ognl.MethodAccessor                                              |
 | struts.scopedConstantProvider           | Resolves package-scoped constants declared with `<scoped-constant>` (since 7.5.0)                                                                                                            | singleton   | org.apache.struts2.config.ScopedConstantProvider                 |
+| struts.messageTemplate.parserFactory    | Creates the parsers that turn a localized message, or a plain text with `${...}` or `%{...}` expressions, into a message template (since 7.6.0)                                              | singleton   | org.apache.struts2.text.template.MessageTemplateParserFactory    |
+| struts.messageTemplate.renderer         | Prepares the template of a localized message for a locale, to be rendered with the message arguments and the values of its expressions (since 7.6.0)                                         | singleton   | org.apache.struts2.text.template.MessageTemplateRenderer         |
 
 ## Plugin Examples
 
